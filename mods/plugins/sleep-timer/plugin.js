@@ -42,11 +42,9 @@ Linerify.register({
     function pauseApp() {
       var m = document.querySelector("audio,video");
       if (m && !m.paused) m.pause();
-      var btns = document.querySelectorAll("button,[role='button']");
-      for (var i = 0; i < btns.length; i++) {
-        var lbl = (btns[i].getAttribute("aria-label") || "").toLowerCase();
-        if (lbl.indexOf("pause") !== -1) { btns[i].click(); break; }
-      }
+      var bar = document.querySelector("[class*='h-[66px]']");
+      var pauseBtn = bar && bar.querySelector("button[aria-label='Pause']");
+      if (pauseBtn) pauseBtn.click();
     }
 
     function update() {

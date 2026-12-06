@@ -78,12 +78,19 @@ Linerify.register({
       if (open) render(api.track());
     }
 
-    function clickMediaBtn(patterns) {
-      var buttons = Array.prototype.slice.call(document.querySelectorAll("button,[role='button']"));
+    function clickMediaBtn(kind) {
+      var bar = document.querySelector("[class*='h-[66px]']");
+      if (!bar) return false;
+      var buttons = Array.prototype.slice.call(bar.querySelectorAll("button"));
+      var matchers = {
+        play: [/^pause$/i, /^play$/i, /^lecture$/i, /^lire$/i],
+        prev: [/previous track/i, /^previous$/i, /^précédent$/i],
+        next: [/next track/i, /^next$/i, /^suivant$/i]
+      }[kind] || [];
       for (var i = 0; i < buttons.length; i++) {
-        var label = (buttons[i].getAttribute("aria-label") || buttons[i].title || "").toLowerCase();
-        for (var j = 0; j < patterns.length; j++) {
-          if (label.indexOf(patterns[j]) !== -1) {
+        var label = (buttons[i].getAttribute("aria-label") || buttons[i].title || "").trim();
+        for (var j = 0; j < matchers.length; j++) {
+          if (matchers[j].test(label)) {
             buttons[i].click();
             return true;
           }
@@ -95,16 +102,16 @@ Linerify.register({
     if (api.addAction) api.addAction({ label: "Full App", title: "Full App Display (Alt+F)", onClick: function () { setOpen(); } });
     shadow.querySelector(".close").addEventListener("click", function () { setOpen(false); });
     shadow.querySelector("[data-act='play']").addEventListener("click", function () {
-      if (!clickMediaBtn(["pause", "play", "lecture", "lire"])) {
+      if (!clickMediaBtn("play")) {
         var media = document.querySelector("audio,video");
         if (media) media.paused ? media.play() : media.pause();
       }
     });
     shadow.querySelector("[data-act='prev']").addEventListener("click", function () {
-      clickMediaBtn(["prev", "précédent", "previous"]);
+      clickMediaBtn("prev");
     });
     shadow.querySelector("[data-act='next']").addEventListener("click", function () {
-      clickMediaBtn(["next", "suivant"]);
+      clickMediaBtn("next");
     });
 
     function onKey(e) {

@@ -37,9 +37,11 @@ Linerify.register({
 
     function applyRate() {
       var m = document.querySelector("audio,video");
-      if (m && m.playbackRate !== rate) m.playbackRate = rate;
+      if (!m) return;
+      if (m.defaultPlaybackRate !== rate) m.defaultPlaybackRate = rate;
+      if (m.playbackRate !== rate) m.playbackRate = rate;
     }
-    var timer = setInterval(applyRate, 600);
+    var timer = setInterval(applyRate, 150);
     if (api.addAction) api.addAction({ label: "Vitesse", title: "Playback Speed (Alt+V)", onClick: function () { open = !open; pill.classList.toggle("open", open); } });
     function onKey(e) {
       if (e.altKey && (e.key === "v" || e.key === "V")) {

@@ -11,12 +11,20 @@ Linerify.register({
       return tag === "input" || tag === "textarea" || tag === "select" || target.isContentEditable;
     }
 
-    function clickByLabel(words) {
-      var btns = document.querySelectorAll("button,[role='button']");
+    function clickByKind(kind) {
+      var bar = document.querySelector("[class*='h-[66px]']");
+      if (!bar) return false;
+      var btns = bar.querySelectorAll("button");
+      var matchers = {
+        play: [/^pause$/i, /^play$/i, /^lecture$/i, /^lire$/i],
+        prev: [/previous track/i, /^previous$/i, /^précédent$/i],
+        next: [/next track/i, /^next$/i, /^suivant$/i],
+        mute: [/^volume$/i, /mute/i, /muet/i]
+      }[kind] || [];
       for (var i = 0; i < btns.length; i++) {
-        var lbl = (btns[i].getAttribute("aria-label") || btns[i].title || "").toLowerCase();
-        for (var j = 0; j < words.length; j++) {
-          if (lbl.indexOf(words[j]) !== -1) {
+        var lbl = (btns[i].getAttribute("aria-label") || btns[i].title || "").trim();
+        for (var j = 0; j < matchers.length; j++) {
+          if (matchers[j].test(lbl)) {
             btns[i].click();
             return true;
           }
@@ -72,22 +80,21 @@ Linerify.register({
       }
       if ((e.key === " " && api.settings.get("spacePlay") !== false) || e.key === "k" || e.key === "K") {
         e.preventDefault();
-        if (!clickByLabel(["pause", "play", "lecture", "lire"])) {
+        if (!clickByKind("play")) {
           var media = document.querySelector("audio,video");
           if (media) media.paused ? media.play() : media.pause();
         }
       } else if (e.key === "j" || e.key === "J") {
         e.preventDefault();
-        clickByLabel(["prev", "précédent", "previous"]);
+        clickByKind("prev");
       } else if (e.key === "l" || e.key === "L") {
         e.preventDefault();
-        clickByLabel(["next", "suivant"]);
+        clickByKind("next");
       } else if (e.key === "m" || e.key === "M") {
         e.preventDefault();
-        if (!clickByLabel(["mute", "muet", "volume"])) {
-          var m = document.querySelector("audio,video");
-          if (m) m.muted = !m.muted;
-        }
+        var m = document.querySelector("audio,video");
+        if (m) m.muted = !m.muted;
+        else clickByKind("mute");
       } else if (e.key === "/") {
         var inp = document.querySelector("input[type='search'],input[placeholder*='Recherch'],input[placeholder*='Search']");
         if (inp) {
