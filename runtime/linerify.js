@@ -1041,6 +1041,9 @@
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", boot, { once: true });
   } else {
-    boot();
+    // Defer: with <script defer>, readyState is already "interactive" here, but the
+    // plugin chunks concatenated after this runtime in bundle.js have not run yet.
+    // A macrotask delay lets them register before boot activates the enabled set.
+    setTimeout(boot, 0);
   }
 })();
