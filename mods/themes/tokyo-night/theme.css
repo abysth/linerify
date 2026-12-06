@@ -1,0 +1,32 @@
+/* Tokyo Night — bleu nuit profond et accents néon cyan/indigo. */
+html:root[data-linerify-theme="tokyo-night"] {
+  background-color: #16161e;
+  --bg-canvas: #16161e;
+  --bg-surface: #1a1b26;
+  --bg-primary: #1a1b26;
+  --bg-elevated: #24283b;
+  --bg-panel: #1f2335;
+  --bg-overlay: #16161ef2;
+  --bg-glass: #24283bb8;
+  --surface-glass: #1a1b26f0;
+  --border-primary: #292e42;
+  --border-secondary: #3b4261;
+  --border-tertiary: #545c7e;
+  --text-primary: #c0caf5;
+  --text-secondary: #a9b1d6d9;
+  --text-tertiary: #787c99a6;
+  --accent-primary: #7aa2f7;
+  --accent-brand: #7aa2f7 !important;
+  --accent-brand-text: #7dcfff !important;
+  --btn-primary-bg: #7aa2f7 !important;
+  --btn-primary-text: #15161e !important;
+  --linerify-accent: #7aa2f7;
+  --linerify-backdrop-opacity: 0.42;
+}
+html:root[data-linerify-theme="tokyo-night"] .app-shell-enter {
+  background-color: transparent !important;
+  background-image: radial-gradient(950px 600px at 12% -10%, #7aa2f724, transparent 60%), radial-gradient(850px 560px at 95% 105%, #bb9af71c, transparent 58%), linear-gradient(180deg, #1a1b26, #16161e);
+}
+html:root[data-linerify-theme="tokyo-night"] main { border: 1px solid #292e42; border-radius: 16px !important; background-color: #1a1b26e8 !important; }
+html:root[data-linerify-theme="tokyo-night"] [class*="h-[66px]"] { border: 1px solid #3b4261 !important; border-radius: 14px !important; background-color: #1f2335e6 !important; backdrop-filter: blur(24px); }
+html:root[data-linerify-theme="tokyo-night"] [class*="bg-accent-brand"] { background-color: #7aa2f7 !important; color: #15161e !important; }

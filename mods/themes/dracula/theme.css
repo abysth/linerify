@@ -1,0 +1,30 @@
+/* Dracula — palette officielle Dracula (#282a36, #bd93f9, #ff79c6). */
+html:root[data-linerify-theme="dracula"] {
+  background-color: #1e1f29;
+  --bg-canvas: #1e1f29;
+  --bg-surface: #282a36;
+  --bg-primary: #242631;
+  --bg-elevated: #343746;
+  --bg-panel: #282a36;
+  --bg-overlay: #1e1f29f2;
+  --bg-glass: #343746b8;
+  --border-primary: #44475a;
+  --border-secondary: #6272a4;
+  --text-primary: #f8f8f2;
+  --text-secondary: #f8f8f2cc;
+  --text-tertiary: #6272a4;
+  --accent-primary: #ff79c6;
+  --accent-brand: #bd93f9 !important;
+  --accent-brand-text: #d6b8ff !important;
+  --btn-primary-bg: #bd93f9 !important;
+  --btn-primary-text: #1e1f29 !important;
+  --linerify-accent: #bd93f9;
+  --linerify-backdrop-opacity: 0.4;
+}
+html:root[data-linerify-theme="dracula"] .app-shell-enter {
+  background-color: transparent !important;
+  background-image: radial-gradient(900px 600px at 10% -10%, #bd93f924, transparent 60%), radial-gradient(800px 520px at 92% 100%, #ff79c61c, transparent 58%), linear-gradient(180deg, #282a36, #1e1f29);
+}
+html:root[data-linerify-theme="dracula"] main { border: 1px solid #44475a; border-radius: 16px !important; background-color: #282a36e8 !important; }
+html:root[data-linerify-theme="dracula"] [class*="h-[66px]"] { border: 1px solid #44475a !important; border-radius: 14px !important; background-color: #21222ce6 !important; backdrop-filter: blur(22px); }
+html:root[data-linerify-theme="dracula"] [class*="bg-accent-brand"] { background-color: #bd93f9 !important; color: #1e1f29 !important; }

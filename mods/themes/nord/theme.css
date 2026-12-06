@@ -1,0 +1,29 @@
+/* Nord — palette arctique #2e3440 et bleu glacier #88c0d0. */
+html:root[data-linerify-theme="nord"] {
+  background-color: #242933;
+  --bg-canvas: #242933;
+  --bg-surface: #2e3440;
+  --bg-primary: #292e39;
+  --bg-elevated: #3b4252;
+  --bg-panel: #2e3440;
+  --bg-overlay: #242933f2;
+  --border-primary: #3b4252;
+  --border-secondary: #434c5e;
+  --text-primary: #eceff4;
+  --text-secondary: #d8dee9d9;
+  --text-tertiary: #a5b1c2a6;
+  --accent-primary: #88c0d0;
+  --accent-brand: #88c0d0 !important;
+  --accent-brand-text: #8fbcbb !important;
+  --btn-primary-bg: #88c0d0 !important;
+  --btn-primary-text: #242933 !important;
+  --linerify-accent: #88c0d0;
+  --linerify-backdrop-opacity: 0.35;
+}
+html:root[data-linerify-theme="nord"] .app-shell-enter {
+  background-color: transparent !important;
+  background-image: radial-gradient(900px 580px at 15% -10%, #88c0d01f, transparent 60%), linear-gradient(180deg, #2e3440, #242933);
+}
+html:root[data-linerify-theme="nord"] main { border: 1px solid #3b4252; border-radius: 14px !important; background-color: #2e3440e8 !important; }
+html:root[data-linerify-theme="nord"] [class*="h-[66px]"] { border: 1px solid #434c5e !important; border-radius: 14px !important; background-color: #292e39e6 !important; backdrop-filter: blur(22px); }
+html:root[data-linerify-theme="nord"] [class*="bg-accent-brand"] { background-color: #88c0d0 !important; color: #242933 !important; }

@@ -1,0 +1,7 @@
+{
+  "id": "visualizer",
+  "name": "Audio Visualizer",
+  "kind": "extension",
+  "description": "Spectre audio animé en bas de l'écran (Custom App / Overlay)",
+  "default": false
+}

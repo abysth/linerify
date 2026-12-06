@@ -1,0 +1,29 @@
+/* One Dark — #21252b / #282c34, bleu #61afef et corail #e06c75. */
+html:root[data-linerify-theme="one-dark"] {
+  background-color: #21252b;
+  --bg-canvas: #21252b;
+  --bg-surface: #282c34;
+  --bg-primary: #23272e;
+  --bg-elevated: #2c313c;
+  --bg-panel: #282c34;
+  --bg-overlay: #21252bf2;
+  --border-primary: #343942;
+  --border-secondary: #3e4451;
+  --text-primary: #abb2bf;
+  --text-secondary: #abb2bfd9;
+  --text-tertiary: #7f848ea6;
+  --accent-primary: #61afef;
+  --accent-brand: #61afef !important;
+  --accent-brand-text: #8cc8ff !important;
+  --btn-primary-bg: #61afef !important;
+  --btn-primary-text: #0d1620 !important;
+  --linerify-accent: #61afef;
+  --linerify-backdrop-opacity: 0.35;
+}
+html:root[data-linerify-theme="one-dark"] .app-shell-enter {
+  background-color: transparent !important;
+  background-image: radial-gradient(900px 580px at 15% -10%, #61afef1a, transparent 60%), linear-gradient(180deg, #282c34, #21252b);
+}
+html:root[data-linerify-theme="one-dark"] main { border: 1px solid #343942; border-radius: 14px !important; background-color: #23272ee8 !important; }
+html:root[data-linerify-theme="one-dark"] [class*="h-[66px]"] { border: 1px solid #3e4451 !important; border-radius: 14px !important; background-color: #282c34e6 !important; backdrop-filter: blur(22px); }
+html:root[data-linerify-theme="one-dark"] [class*="bg-accent-brand"] { background-color: #61afef !important; color: #0d1620 !important; }

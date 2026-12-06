@@ -898,6 +898,15 @@
 
     var foot = document.createElement("div");
     foot.className = "foot";
+    var mpBtn = document.createElement("button");
+    mpBtn.className = "btn";
+    mpBtn.type = "button";
+    mpBtn.textContent = "Marketplace";
+    mpBtn.addEventListener("click", function () {
+      if (!enabledSet().has("marketplace")) setEnabled("marketplace", true);
+      togglePanel(false);
+      if (window.__LINERIFY_OPEN_MARKETPLACE__) window.__LINERIFY_OPEN_MARKETPLACE__();
+    });
     var reload = document.createElement("button");
     reload.className = "btn primary";
     reload.type = "button";
@@ -912,7 +921,7 @@
     closeBtn.addEventListener("click", function () {
       togglePanel(false);
     });
-    foot.append(reload, closeBtn);
+    foot.append(mpBtn, reload, closeBtn);
 
     wrap.append(head, body, foot);
 

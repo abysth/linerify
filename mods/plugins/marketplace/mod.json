@@ -1,0 +1,7 @@
+{
+  "id": "marketplace",
+  "name": "Linerify Marketplace",
+  "kind": "plugin",
+  "description": "Store complet façon Spicetify Marketplace : Thèmes, Extensions, Snippets CSS & Apps (Alt+Shift+M)",
+  "default": true
+}

@@ -1,0 +1,26 @@
+/* Midnight — noir OLED pur (#000000) et accent émeraude #1ed760. */
+html:root[data-linerify-theme="midnight"] {
+  background-color: #000000;
+  --bg-canvas: #000000;
+  --bg-surface: #0a0a0a;
+  --bg-primary: #050505;
+  --bg-elevated: #121212;
+  --bg-panel: #0d0d0d;
+  --bg-overlay: #000000f5;
+  --border-primary: #1a1a1a;
+  --border-secondary: #262626;
+  --text-primary: #ffffff;
+  --text-secondary: #e5e5e5cc;
+  --text-tertiary: #a3a3a3a6;
+  --accent-primary: #1ed760;
+  --accent-brand: #1ed760 !important;
+  --accent-brand-text: #4ade80 !important;
+  --btn-primary-bg: #1ed760 !important;
+  --btn-primary-text: #021409 !important;
+  --linerify-accent: #1ed760;
+  --linerify-backdrop-opacity: 0.28;
+}
+html:root[data-linerify-theme="midnight"] .app-shell-enter { background-color: #000000 !important; background-image: none !important; }
+html:root[data-linerify-theme="midnight"] main { border: 1px solid #1a1a1a; border-radius: 14px !important; background-color: #050505eb !important; }
+html:root[data-linerify-theme="midnight"] [class*="h-[66px]"] { border: 1px solid #222222 !important; border-radius: 14px !important; background-color: #0a0a0ae6 !important; backdrop-filter: blur(22px); }
+html:root[data-linerify-theme="midnight"] [class*="bg-accent-brand"] { background-color: #1ed760 !important; color: #021409 !important; }

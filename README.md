@@ -8,9 +8,9 @@ bundle actif. `linerify restore` remet l'état d'origine.
 
 ## Ce que ça donne
 
-- **11 thèmes** (inspirés de Spicetify) : **Aurora** (indigo/verre), **Noir** (monochrome éditorial), **Synthwave** (néon magenta/cyan), **Comfy**, **Fluent** (Windows 11), **Catppuccin Mocha**, **Bloom**, **Lucid**, **Gruvify**, **StarryNight**, **Dribbblish**.
-- **5 plugins** : **Fond pochette** (`cover-backdrop`), **Fond personnalisé** (`custom-background` — image locale, URL ou presets + flou/opacité), **Accent dynamique** (`dynamic-accent`), **Grain** (`grain`), **CSS Snippets** (`css-snippets`).
-- **7 extensions** (inspirées de Spicetify) : **Full App Display** (`Alt+F`), **Keyboard Shortcuts** (`Space`, `J`/`K`/`L`, `M`, `/`, `?`), **Popup Lyrics** (`Alt+Y`), **Loopy Loop** (`Alt+B`), **Shuffle+** (`Alt+S`), **Bookmark** (`Alt+M`), **Now Playing HUD**.
+- **16 thèmes** (inspirés de Spicetify Marketplace) : **Aurora**, **Noir**, **Synthwave**, **Comfy**, **Fluent**, **Catppuccin Mocha**, **Bloom**, **Lucid**, **Gruvify**, **StarryNight**, **Dribbblish**, **Tokyo Night**, **Dracula**, **Nord**, **Midnight**, **One Dark**.
+- **6 plugins** : **Linerify Marketplace** (`Alt+Shift+M` — store 4 onglets Thèmes / Extensions / Snippets CSS / Apps), **Fond pochette** (`cover-backdrop`), **Fond personnalisé** (`custom-background` — image locale, URL ou presets + flou/opacité), **Accent dynamique** (`dynamic-accent`), **Grain** (`grain`), **CSS Snippets** (`css-snippets`).
+- **10 extensions** (inspirées de Spicetify) : **Full App Display** (`Alt+F`), **Keyboard Shortcuts** (`Space`, `J`/`K`/`L`, `M`, `/`, `?`), **Popup Lyrics** (`Alt+Y`), **Loopy Loop** (`Alt+B`), **Shuffle+** (`Alt+S`), **Bookmark** (`Alt+M`), **Now Playing HUD**, **Playback Speed** (`Alt+V`), **Sleep Timer** (`Alt+T`), **Audio Visualizer**.
 - Panneau façon Marketplace & **Studio** dans l'app : `Ctrl+Alt+L` (recherche, filtres, image de fond, couleur d'accent, arrondis, police, CSS personnalisé en direct).
 - Changement de thème/plugins à chaud, sans redémarrer l'app (le panneau écrit dans le build ; « Recharger » recharge le renderer).
 
