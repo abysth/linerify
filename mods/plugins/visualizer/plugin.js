@@ -3,19 +3,64 @@ Linerify.register({
   name: "Audio Visualizer",
 
   setup: function (api) {
-    var HEIGHT = 60;
-    var BAR_BASE = 3;
-    var BAR_MAX = 54;
+    /*
+     * cava-style spectrum (https://github.com/karlstav/cava), rendered on canvas:
+     *  - log-spaced frequency bands over 50 Hz – 10 kHz (cava `lower`/`upper`)
+     *  - per-band max sampling + "monstercat" neighbour smoothing
+     *  - instant rise, gravity fall (frame-rate independent)
+     *  - peak caps with hold + gravity fall
+     *  - thin bars, horizontal gradient (green -> yellow -> red by default)
+     * Live-tunable via window.__LINERIFY_VIS__.set({...}) — persisted in localStorage.
+     */
+    var LS_KEY = "linerify:viz";
+    var DEFAULTS = {
+      height: 72,        // px
+      opacity: 0.36,
+      fmin: 50,          // Hz
+      fmax: 10000,       // Hz
+      gain: 1.0,
+      curve: 1.35,       // >1 = quieter lows, punchier highs
+      gravity: 3.2,      // fall speed (accelerating, like cava)
+      rise: 0.6,         // rise smoothing per 60fps frame
+      peaks: true,
+      peakHold: 0.35,    // s before a peak starts falling
+      peakFall: 0.5,     // peaks/s while falling
+      barPx: 5,          // bar width target
+      gapPx: 2,          // gap between bars
+      colors: ["#0ee683", "#ffd166", "#ff5470"]
+    };
+
+    function readCfg() {
+      try {
+        var raw = localStorage.getItem(LS_KEY);
+        return Object.assign({}, DEFAULTS, raw ? JSON.parse(raw) : {});
+      } catch (e) {
+        return Object.assign({}, DEFAULTS);
+      }
+    }
+    function writeCfg(next) {
+      try {
+        localStorage.setItem(LS_KEY, JSON.stringify(next));
+      } catch (e) { /* ignore */ }
+    }
+    var cfg = readCfg();
 
     var canvas = document.createElement("canvas");
     canvas.id = "linerify-visualizer";
-    canvas.style.cssText = "position:fixed;left:84px;right:16px;bottom:78px;height:" + HEIGHT + "px;width:calc(100% - 100px);pointer-events:none;z-index:2;opacity:0.36;border-radius:10px";
+    canvas.style.cssText = "position:fixed;left:84px;right:16px;bottom:78px;height:" + cfg.height +
+      "px;width:calc(100% - 100px);pointer-events:none;z-index:2;opacity:" + cfg.opacity +
+      ";border-radius:10px";
     document.body.appendChild(canvas);
 
     var ctx2d = canvas.getContext("2d");
     var raf = null;
-    var bars = 48;
-    var heights = new Array(bars).fill(2);
+    var N = 0;                 // bar count, derived from width
+    var heights = [];          // current bar height, 0..1
+    var peaks = [];            // peak cap height, 0..1
+    var peakT = [];            // time since bar went below peak
+    var bands = null;          // per-bar [binLo, binHi)
+    var bandsDirty = true;
+    var grad = null;           // cached horizontal gradient
     var audioCtx = null;
     var analyser = null;
     var freqData = null;
@@ -24,13 +69,48 @@ Linerify.register({
     var lastSrc = null;
     var needRecapture = false;
     var lastHook = 0;
+    var lastFrame = performance.now();
+    var fakeUntil = 0;
 
     function resize() {
       canvas.width = Math.max(300, window.innerWidth - 100);
-      canvas.height = HEIGHT;
+      canvas.height = cfg.height;
+      canvas.style.height = cfg.height + "px";
+      canvas.style.opacity = cfg.opacity;
+      var step = Math.max(4, cfg.barPx + cfg.gapPx);
+      N = Math.max(16, Math.min(300, Math.floor(canvas.width / step)));
+      heights = new Array(N).fill(0);
+      peaks = new Array(N).fill(0);
+      peakT = new Array(N).fill(0);
+      bandsDirty = true;
+      grad = null;
     }
     resize();
     window.addEventListener("resize", resize);
+
+    function computeBands() {
+      if (!analyser) return;
+      var binHz = audioCtx.sampleRate / (analyser.fftSize || 4096);
+      var nb = analyser.frequencyBinCount;
+      bands = new Array(N);
+      for (var i = 0; i < N; i++) {
+        var lo = cfg.fmin * Math.pow(cfg.fmax / cfg.fmin, i / N);
+        var hi = cfg.fmin * Math.pow(cfg.fmax / cfg.fmin, (i + 1) / N);
+        var b0 = Math.max(1, Math.floor(lo / binHz));
+        var b1 = Math.min(nb - 1, Math.max(b0 + 1, Math.ceil(hi / binHz) - 1));
+        bands[i] = [b0, b1];
+      }
+      bandsDirty = false;
+    }
+
+    function buildGradient() {
+      var g = ctx2d.createLinearGradient(0, 0, canvas.width, 0);
+      var cols = cfg.colors && cfg.colors.length ? cfg.colors : DEFAULTS.colors;
+      for (var i = 0; i < cols.length; i++) {
+        g.addColorStop(cols.length === 1 ? 0 : i / (cols.length - 1), cols[i]);
+      }
+      return g;
+    }
 
     function streamAlive() {
       if (!hookedStream) return false;
@@ -51,14 +131,15 @@ Linerify.register({
         if (lastSrc) { try { lastSrc.disconnect(); } catch (e) {} }
         var src = audioCtx.createMediaStreamSource(stream);
         var an = audioCtx.createAnalyser();
-        an.fftSize = 128;
-        an.smoothingTimeConstant = 0.78;
+        an.fftSize = 4096;
+        an.smoothingTimeConstant = 0.4; // light noise reduction; cava-style fall is ours
         src.connect(an);
         lastSrc = src;
         analyser = an;
         freqData = new Uint8Array(an.frequencyBinCount);
         hookedAudio = el;
         hookedStream = stream;
+        bandsDirty = true;
       } catch (e) {
         analyser = null;
         hookedStream = null;
@@ -81,41 +162,133 @@ Linerify.register({
     document.addEventListener("ended", onMediaEvent, true);
     document.addEventListener("emptied", onMediaEvent, true);
 
+    function sampleBars() {
+      // cava-style band sampling: max over log-spaced bins, monstercat smoothing
+      var raw = new Array(N).fill(0);
+      for (var i = 0; i < N; i++) {
+        var b = bands[i];
+        var m = 0;
+        for (var k = b[0]; k <= b[1]; k++) {
+          if (freqData[k] > m) m = freqData[k];
+        }
+        var v = (m / 255) * cfg.gain;
+        raw[i] = v > 1 ? 1 : Math.pow(v, cfg.curve);
+      }
+      for (var c = 0; c < N; c++) {
+        var v0 = raw[c];
+        if (!v0) continue;
+        for (var d = 1; d <= 3; d++) {
+          var spread = v0 * Math.pow(0.55, d);
+          if (c - d >= 0 && raw[c - d] < spread) raw[c - d] = spread;
+          if (c + d < N && raw[c + d] < spread) raw[c + d] = spread;
+        }
+      }
+      return raw;
+    }
+
     function draw() {
       raf = requestAnimationFrame(draw);
+      var now = performance.now();
+      var dt = Math.min(0.1, (now - lastFrame) / 1000);
+      lastFrame = now;
+
       var media = currentMedia();
       var playing = media && !media.paused;
-      var now = Date.now();
       if (playing && (needRecapture || !streamAlive()) && now - lastHook > 400) {
         needRecapture = false;
         lastHook = now;
         hook(media);
       }
       if (audioCtx && audioCtx.state === "suspended") { try { audioCtx.resume(); } catch (e) {} }
-      ctx2d.clearRect(0, 0, canvas.width, canvas.height);
-      var accent = getComputedStyle(document.documentElement).getPropertyValue("--linerify-accent").trim() || "#a78bfa";
-      ctx2d.fillStyle = accent;
 
-      if (analyser && freqData && playing) {
+      ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+      if (bandsDirty || !bands) computeBands();
+      if (!grad) grad = buildGradient();
+      ctx2d.fillStyle = grad;
+
+      var hasData = false;
+      var raw = null;
+      if (playing && analyser && freqData && bands) {
         analyser.getByteFrequencyData(freqData);
+        raw = sampleBars();
+        hasData = true;
+      } else if (now < fakeUntil) {
+        // synthetic wave for render verification without audio
+        raw = new Array(N);
+        var amp = Math.max(0, (fakeUntil - now) / 2500) * 0.8;
+        for (var j = 0; j < N; j++) raw[j] = amp * Math.abs(Math.sin(j * 0.55 + now / 180));
+        hasData = true;
       }
 
-      var gap = canvas.width / bars;
-      var w = Math.max(2, gap * 0.56);
-      for (var i = 0; i < bars; i++) {
-        var target = 2;
-        if (playing && analyser && freqData) {
-          var bin = Math.min(freqData.length - 1, Math.floor((i / bars) * (freqData.length * 0.75)));
-          var v = Math.pow(freqData[bin] / 255, 0.85);
-          target = BAR_BASE + v * BAR_MAX;
-        }
-        heights[i] += (target - heights[i]) * 0.28;
+      var step = canvas.width / N;
+      var barW = Math.max(2, Math.min(cfg.barPx, step - 1));
+      var H = canvas.height;
+      for (var i = 0; i < N; i++) {
+        var target = raw ? raw[i] : 0;
         var h = heights[i];
-        var x = i * gap + (gap - w) * 0.5;
-        ctx2d.fillRect(x, canvas.height - h, w, h);
+        if (hasData) {
+          if (target > h) h += (target - h) * Math.min(1, cfg.rise * dt * 60);
+          else h = Math.max(target, h - (0.5 + h * cfg.gravity) * dt);
+        } else {
+          h = h - (0.5 + h * cfg.gravity) * dt;
+        }
+        if (h < 0.001) h = 0;
+        heights[i] = h;
+
+        // peak caps: instant rise, hold, then gravity fall (cava 0.9 peaks)
+        var p = peaks[i];
+        if (h >= p) {
+          peaks[i] = h;
+          peakT[i] = 0;
+        } else {
+          peakT[i] += dt;
+          if (peakT[i] > cfg.peakHold) {
+            peaks[i] = Math.max(h, p - cfg.peakFall * dt);
+          }
+        }
+
+        if (h > 0.002 || (!hasData && peaks[i] > 0.002)) {
+          var x = i * step + (step - barW) * 0.5;
+          var px = Math.max(2, h * (H - 4));
+          ctx2d.fillRect(x, H - px, barW, px);
+          if (cfg.peaks && peaks[i] > h + 0.01) {
+            ctx2d.fillRect(x, Math.max(0, H - peaks[i] * (H - 4) - 4), barW, 2);
+          }
+        }
       }
     }
     raf = requestAnimationFrame(draw);
+
+    window.__LINERIFY_VIS__ = {
+      get: function () { return Object.assign({}, cfg); },
+      set: function (patch) {
+        cfg = Object.assign({}, cfg, patch || {});
+        writeCfg(cfg);
+        resize();
+        return Object.assign({}, cfg);
+      },
+      reset: function () {
+        cfg = Object.assign({}, DEFAULTS);
+        writeCfg(cfg);
+        resize();
+        return Object.assign({}, cfg);
+      },
+      info: function () {
+        return {
+          bars: N,
+          canvasW: canvas.width,
+          canvasH: canvas.height,
+          binHz: analyser && audioCtx ? audioCtx.sampleRate / analyser.fftSize : null,
+          hooked: !!hookedStream && streamAlive(),
+          playing: !!currentMedia() && !currentMedia().paused
+        };
+      },
+      debugDraw: function () {
+        // test hook: synthetic wave for ~2.5 s so bars animate without audio
+        fakeUntil = performance.now() + 2500;
+        return true;
+      }
+    };
 
     api._cleanup = function () {
       cancelAnimationFrame(raf);
@@ -128,6 +301,7 @@ Linerify.register({
         try { audioCtx.close(); } catch (e) {}
         audioCtx = null;
       }
+      delete window.__LINERIFY_VIS__;
     };
   },
 

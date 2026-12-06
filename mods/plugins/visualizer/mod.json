@@ -2,6 +2,6 @@
   "id": "visualizer",
   "name": "Audio Visualizer",
   "kind": "extension",
-  "description": "Real-time audio frequency spectrum bars above player bar",
+  "description": "cava-style spectrum: thin gradient bars, log bands, gravity fall & peaks",
   "default": false
 }
