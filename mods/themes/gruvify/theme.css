@@ -1,0 +1,68 @@
+/* Gruvify — palette rétro Gruvbox Dark, ambre doré et parchemin chaud. */
+
+html:root[data-linerify-theme="gruvify"] {
+  background-color: #1d2021;
+  --bg-canvas: #1d2021;
+  --bg-surface: #282828;
+  --bg-primary: #242424;
+  --bg-elevated: #32302f;
+  --bg-panel: #282828;
+  --bg-overlay: #1d2021f5;
+  --bg-glass: #32302fcc;
+  --surface-glass: #282828f0;
+  --border-primary: #3c3836;
+  --border-secondary: #504945;
+  --border-tertiary: #665c54;
+  --border-white-alpha-14: #ebdbb212;
+  --border-white-alpha-33: #ebdbb22b;
+  --text-primary: #ebdbb2;
+  --text-secondary: #d5c4a1d9;
+  --text-tertiary: #a89984a6;
+  --accent-primary: #fe8019;
+  --accent-secondary: #fabd2f;
+  --accent-tertiary: #f9d876;
+  --accent-brand: #fabd2f !important;
+  --accent-brand-text: #fbd060 !important;
+  --btn-primary-bg: #fabd2f !important;
+  --btn-primary-text: #1d2021 !important;
+  --fill-subtle: #ebdbb208;
+  --fill: #ebdbb20f;
+  --fill-hover: #ebdbb21a;
+  --fill-strong: #ebdbb224;
+  --linerify-accent: #fabd2f;
+  --linerify-backdrop-opacity: 0.3;
+}
+
+html:root[data-linerify-theme="gruvify"] .app-shell-enter {
+  background-color: transparent !important;
+  background-image:
+    radial-gradient(900px 580px at 12% -10%, #fabd2f18, transparent 60%),
+    radial-gradient(800px 560px at 90% 105%, #fe801914, transparent 60%),
+    linear-gradient(180deg, #242424 0%, #1d2021 100%);
+}
+
+html:root[data-linerify-theme="gruvify"] main {
+  border: 1px solid #3c3836;
+  border-radius: 14px !important;
+  background-image: linear-gradient(180deg, #282828ee, #222222f5);
+  box-shadow: inset 0 1px 0 #ebdbb20d;
+}
+
+html:root[data-linerify-theme="gruvify"] [class*="h-[66px]"] {
+  border: 1px solid #504945 !important;
+  border-radius: 12px !important;
+  background-color: #282828e6 !important;
+  backdrop-filter: blur(22px);
+}
+
+html:root[data-linerify-theme="gruvify"] [class*="bg-accent-brand"] {
+  background-color: #fabd2f !important;
+  color: #1d2021 !important;
+}
+
+html:root[data-linerify-theme="gruvify"] [class*="rounded-panel"],
+html:root[data-linerify-theme="gruvify"] [role="dialog"],
+html:root[data-linerify-theme="gruvify"] [role="menu"] {
+  border: 1px solid #504945;
+  background-color: #282828f5 !important;
+}

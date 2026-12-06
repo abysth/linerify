@@ -1,0 +1,116 @@
+/* Aurora — nuit indigo, verre dépoli, halos froids. */
+
+html:root[data-linerify-theme="aurora"] {
+  background-color: #06050c;
+  --bg-canvas: #06050c;
+  --bg-surface: #100e1d;
+  --bg-primary: #0c0a17;
+  --bg-elevated: #161327;
+  --bg-panel: #141128;
+  --bg-overlay: #0c0a17f2;
+  --bg-glass: #1a1633aa;
+  --surface-glass: #100e1df0;
+  --border-primary: #241f3d;
+  --border-secondary: #2e2850;
+  --border-tertiary: #3b3363;
+  --border-white-alpha-14: #ffffff0f;
+  --border-white-alpha-33: #ffffff2e;
+  --text-primary: #f6f3ff;
+  --text-secondary: #ded8f2d9;
+  --text-tertiary: #b7add4a6;
+  --accent-primary: #ff6fae;
+  --accent-secondary: #ff9cc7;
+  --accent-tertiary: #ffc2dc;
+  --accent-brand: #cbbcff;
+  --accent-brand-text: #d9ceff;
+  --btn-primary-bg: #cbbcff !important;
+  --btn-primary-text: #120b26 !important;
+  --fill-subtle: #ffffff0a;
+  --fill: #ffffff0d;
+  --fill-hover: #ffffff16;
+  --fill-strong: #ffffff21;
+  --linerify-accent: #b9a7ff;
+  --linerify-backdrop-opacity: 0.5;
+}
+
+html:root[data-linerify-theme="aurora"] .app-shell-enter {
+  background-color: transparent !important;
+  background-image:
+    radial-gradient(1100px 720px at 8% -12%, #4b2f8d66, transparent 62%),
+    radial-gradient(900px 640px at 102% -4%, #14606e4d, transparent 58%),
+    radial-gradient(700px 520px at 50% 120%, #3a2a6b40, transparent 60%),
+    linear-gradient(180deg, #080612 0%, #06050c 60%);
+}
+
+html:root[data-linerify-theme="aurora"] main {
+  border: 1px solid #ffffff0d;
+  border-radius: 18px !important;
+  background-image:
+    radial-gradient(900px 480px at 50% -30%, #ffffff0a, transparent 70%),
+    linear-gradient(180deg, #0e0b1c 0%, #0a0814 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff0f,
+    0 24px 60px -32px #000000cc;
+}
+
+html:root[data-linerify-theme="aurora"] aside {
+  background-color: transparent;
+}
+
+html:root[data-linerify-theme="aurora"] [class*="h-[66px]"] {
+  border-color: #ffffff12 !important;
+  border-radius: 16px !important;
+  background-color: #14112acc !important;
+  background-image: linear-gradient(180deg, #ffffff0a, transparent 60%);
+  backdrop-filter: blur(28px) saturate(1.35);
+  box-shadow:
+    inset 0 1px 0 #ffffff12,
+    0 18px 44px -26px #000000e6;
+}
+
+/* Accents */
+html:root[data-linerify-theme="aurora"] [class*="bg-accent-brand"] {
+  background-color: #cbbcff !important;
+  color: #120b26 !important;
+  box-shadow: 0 6px 22px -10px color-mix(in oklab, #cbbcff 70%, transparent);
+}
+
+html:root[data-linerify-theme="aurora"] [class*="text-accent-brand"] {
+  color: var(--accent-brand-text) !important;
+}
+
+html:root[data-linerify-theme="aurora"] ::selection {
+  background: #b9a7ff59;
+}
+
+/* Cartes et pochettes */
+html:root[data-linerify-theme="aurora"] [class*="rounded-item"],
+html:root[data-linerify-theme="aurora"] [class*="rounded-control"] {
+  transition:
+    background-color 0.2s var(--linerify-ease),
+    transform 0.2s var(--linerify-ease),
+    box-shadow 0.2s var(--linerify-ease);
+}
+
+html:root[data-linerify-theme="aurora"] [class*="group"][class*="flex-shrink-0"]:hover > div:first-child,
+html:root[data-linerify-theme="aurora"] [class*="aspect-square"]:hover {
+  box-shadow: 0 18px 36px -22px #000000f2;
+}
+
+html:root[data-linerify-theme="aurora"] [class*="rounded-panel"] {
+  border: 1px solid #ffffff0f;
+  background-color: #14112acc;
+  backdrop-filter: blur(24px) saturate(1.25);
+}
+
+/* Modales et menus */
+html:root[data-linerify-theme="aurora"] [role="dialog"],
+html:root[data-linerify-theme="aurora"] [role="menu"] {
+  border: 1px solid #ffffff14;
+  background-color: #100d20f2 !important;
+  box-shadow: 0 30px 80px -30px #000000f5;
+}
+
+html:root[data-linerify-theme="aurora"] *:focus-visible {
+  outline-color: #b9a7ffa6;
+}

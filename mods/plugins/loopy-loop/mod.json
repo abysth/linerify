@@ -1,0 +1,7 @@
+{
+  "id": "loopy-loop",
+  "name": "Loopy Loop",
+  "kind": "extension",
+  "description": "Boucle A-B personnalisée sur le morceau en cours (Alt+B)",
+  "default": false
+}

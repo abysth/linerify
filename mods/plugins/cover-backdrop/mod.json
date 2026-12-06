@@ -1,0 +1,6 @@
+{
+  "id": "cover-backdrop",
+  "name": "Fond pochette",
+  "description": "La pochette du morceau, floutée en arrière-plan",
+  "default": true
+}

@@ -1,0 +1,14 @@
+{
+  "id": "dynamic-accent",
+  "name": "Accent dynamique",
+  "description": "Couleur d'accent extraite de la pochette",
+  "default": false,
+  "settings": [
+    {
+      "key": "brand",
+      "label": "Recolorer aussi le bouton principal",
+      "type": "boolean",
+      "default": false
+    }
+  ]
+}

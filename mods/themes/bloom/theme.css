@@ -1,0 +1,74 @@
+/* Bloom — dégradés vibrants, verre dépoli et accents corail/rose. */
+
+html:root[data-linerify-theme="bloom"] {
+  background-color: #0b0712;
+  --bg-canvas: #0b0712;
+  --bg-surface: #171024;
+  --bg-primary: #120c1d;
+  --bg-elevated: #211733;
+  --bg-panel: #1b122b;
+  --bg-overlay: #120c1df2;
+  --bg-glass: #281a3fb0;
+  --surface-glass: #171024f0;
+  --border-primary: #34234f;
+  --border-secondary: #462f69;
+  --border-tertiary: #5c3e87;
+  --border-white-alpha-14: #ffffff12;
+  --border-white-alpha-33: #ffffff2e;
+  --text-primary: #fff5fb;
+  --text-secondary: #f5d8ecd9;
+  --text-tertiary: #d4a8c9a6;
+  --accent-primary: #ff7eb6;
+  --accent-secondary: #ffa8ce;
+  --accent-tertiary: #ffd1e6;
+  --accent-brand: #ff7eb6 !important;
+  --accent-brand-text: #ffb3d4 !important;
+  --btn-primary-bg: #ff7eb6 !important;
+  --btn-primary-text: #220614 !important;
+  --fill-subtle: #ffffff0a;
+  --fill: #ffffff10;
+  --fill-hover: #ffffff1a;
+  --fill-strong: #ffffff26;
+  --linerify-accent: #ff7eb6;
+  --linerify-backdrop-opacity: 0.58;
+}
+
+html:root[data-linerify-theme="bloom"] .app-shell-enter {
+  background-color: transparent !important;
+  background-image:
+    radial-gradient(1000px 680px at 6% -12%, #ff7eb642, transparent 60%),
+    radial-gradient(900px 620px at 98% -4%, #7afcff2e, transparent 58%),
+    radial-gradient(800px 540px at 52% 115%, #a855f738, transparent 60%),
+    linear-gradient(180deg, #120b1e 0%, #090610 100%);
+}
+
+html:root[data-linerify-theme="bloom"] main {
+  border: 1px solid #ffffff12;
+  border-radius: 18px !important;
+  background-image:
+    radial-gradient(800px 420px at 50% -25%, #ff7eb614, transparent 70%),
+    linear-gradient(180deg, #171024cc, #100a1ae8);
+  backdrop-filter: blur(30px) saturate(1.35);
+  box-shadow: inset 0 1px 0 #ffffff14, 0 28px 64px -32px #000000d9;
+}
+
+html:root[data-linerify-theme="bloom"] [class*="h-[66px]"] {
+  border: 1px solid #ffffff16 !important;
+  border-radius: 16px !important;
+  background-color: #1c132cd9 !important;
+  background-image: linear-gradient(90deg, #ff7eb614, transparent 45%, #7afcff12);
+  backdrop-filter: blur(28px) saturate(1.4);
+}
+
+html:root[data-linerify-theme="bloom"] [class*="bg-accent-brand"] {
+  background-color: #ff7eb6 !important;
+  color: #220614 !important;
+}
+
+html:root[data-linerify-theme="bloom"] [class*="rounded-panel"],
+html:root[data-linerify-theme="bloom"] [role="dialog"],
+html:root[data-linerify-theme="bloom"] [role="menu"] {
+  border: 1px solid #ffffff16;
+  background-color: #181026f2 !important;
+  backdrop-filter: blur(26px);
+}

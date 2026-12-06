@@ -1,0 +1,11 @@
+{
+  "id": "playback-hud",
+  "name": "Now Playing HUD",
+  "kind": "extension",
+  "description": "Notification flottante et titre de fenêtre au changement de morceau",
+  "default": false,
+  "settings": [
+    { "key": "showToast", "label": "Afficher la notification", "type": "boolean", "default": true },
+    { "key": "updateTitle", "label": "Mettre à jour le titre de la fenêtre", "type": "boolean", "default": true }
+  ]
+}

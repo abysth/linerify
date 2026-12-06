@@ -1,0 +1,7 @@
+{
+  "id": "popup-lyrics",
+  "name": "Popup Lyrics",
+  "kind": "extension",
+  "description": "Fenêtre flottante de paroles synchronisées (Alt+Y)",
+  "default": false
+}

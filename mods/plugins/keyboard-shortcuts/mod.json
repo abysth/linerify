@@ -1,0 +1,10 @@
+{
+  "id": "keyboard-shortcuts",
+  "name": "Keyboard Shortcuts",
+  "kind": "extension",
+  "description": "Raccourcis clavier style Spicetify (Space, J/K/L, M, /, ?)",
+  "default": true,
+  "settings": [
+    { "key": "spacePlay", "label": "Espace pour Lecture/Pause", "type": "boolean", "default": true }
+  ]
+}

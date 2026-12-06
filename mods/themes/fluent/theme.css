@@ -1,0 +1,72 @@
+/* Fluent — Windows 11 Mica / Acrylic, bordures 1px nettes, bleu système. */
+
+html:root[data-linerify-theme="fluent"] {
+  background-color: #1c1c1e;
+  --bg-canvas: #1a1a1c;
+  --bg-surface: #252528;
+  --bg-primary: #202023;
+  --bg-elevated: #2c2c30;
+  --bg-panel: #28282c;
+  --bg-overlay: #202023f5;
+  --bg-glass: #2c2c30cc;
+  --surface-glass: #252528f0;
+  --border-primary: #ffffff14;
+  --border-secondary: #ffffff1f;
+  --border-tertiary: #ffffff2e;
+  --border-white-alpha-14: #ffffff14;
+  --border-white-alpha-33: #ffffff33;
+  --text-primary: #ffffff;
+  --text-secondary: #ffffffc8;
+  --text-tertiary: #ffffff80;
+  --accent-primary: #60cdff;
+  --accent-secondary: #99e0ff;
+  --accent-tertiary: #c2edff;
+  --accent-brand: #60cdff !important;
+  --accent-brand-text: #8ce0ff !important;
+  --btn-primary-bg: #60cdff !important;
+  --btn-primary-text: #001a29 !important;
+  --fill-subtle: #ffffff0a;
+  --fill: #ffffff0f;
+  --fill-hover: #ffffff18;
+  --fill-strong: #ffffff24;
+  --linerify-accent: #60cdff;
+  --linerify-backdrop-opacity: 0.35;
+}
+
+html:root[data-linerify-theme="fluent"] .app-shell-enter {
+  background-color: transparent !important;
+  background-image:
+    radial-gradient(900px 600px at 10% -10%, #60cdff1c, transparent 60%),
+    radial-gradient(800px 600px at 90% 100%, #3b82f618, transparent 60%),
+    linear-gradient(180deg, #202023 0%, #18181a 100%);
+}
+
+html:root[data-linerify-theme="fluent"] main {
+  border: 1px solid #ffffff14;
+  border-radius: 10px !important;
+  background-color: #242427d9 !important;
+  backdrop-filter: blur(36px) saturate(1.25);
+  box-shadow: inset 0 1px 0 #ffffff12;
+}
+
+html:root[data-linerify-theme="fluent"] [class*="h-[66px]"] {
+  border: 1px solid #ffffff16 !important;
+  border-radius: 10px !important;
+  background-color: #27272ae0 !important;
+  backdrop-filter: blur(36px) saturate(1.3);
+  box-shadow: 0 12px 32px -18px #000000cc;
+}
+
+html:root[data-linerify-theme="fluent"] [class*="bg-accent-brand"] {
+  background-color: #60cdff !important;
+  color: #001a29 !important;
+}
+
+html:root[data-linerify-theme="fluent"] [class*="rounded-panel"],
+html:root[data-linerify-theme="fluent"] [role="dialog"],
+html:root[data-linerify-theme="fluent"] [role="menu"] {
+  border: 1px solid #ffffff1a;
+  border-radius: 10px !important;
+  background-color: #28282cf0 !important;
+  backdrop-filter: blur(32px);
+}

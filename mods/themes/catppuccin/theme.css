@@ -1,0 +1,69 @@
+/* Catppuccin Mocha — palette pastel mauve/lavande sur fond #1e1e2e. */
+
+html:root[data-linerify-theme="catppuccin"] {
+  background-color: #11111b;
+  --bg-canvas: #11111b;
+  --bg-surface: #1e1e2e;
+  --bg-primary: #181825;
+  --bg-elevated: #27273a;
+  --bg-panel: #1e1e2e;
+  --bg-overlay: #181825f2;
+  --bg-glass: #313244aa;
+  --surface-glass: #1e1e2ef0;
+  --border-primary: #313244;
+  --border-secondary: #45475a;
+  --border-tertiary: #585b70;
+  --border-white-alpha-14: #cdd6f412;
+  --border-white-alpha-33: #cdd6f42b;
+  --text-primary: #cdd6f4;
+  --text-secondary: #bac2ded9;
+  --text-tertiary: #a6adc8a6;
+  --accent-primary: #f5c2e7;
+  --accent-secondary: #f2cdcd;
+  --accent-tertiary: #f5e0dc;
+  --accent-brand: #cba6f7 !important;
+  --accent-brand-text: #dec4fb !important;
+  --btn-primary-bg: #cba6f7 !important;
+  --btn-primary-text: #11111b !important;
+  --fill-subtle: #cdd6f408;
+  --fill: #cdd6f40e;
+  --fill-hover: #cdd6f418;
+  --fill-strong: #cdd6f424;
+  --linerify-accent: #cba6f7;
+  --linerify-backdrop-opacity: 0.42;
+}
+
+html:root[data-linerify-theme="catppuccin"] .app-shell-enter {
+  background-color: transparent !important;
+  background-image:
+    radial-gradient(950px 620px at 10% -10%, #cba6f724, transparent 60%),
+    radial-gradient(850px 560px at 95% 105%, #89b4fa20, transparent 58%),
+    linear-gradient(180deg, #181825 0%, #11111b 100%);
+}
+
+html:root[data-linerify-theme="catppuccin"] main {
+  border: 1px solid #313244;
+  border-radius: 16px !important;
+  background-image: linear-gradient(180deg, #1e1e2ee6, #181825f2);
+  box-shadow: 0 24px 56px -28px #000000cc;
+}
+
+html:root[data-linerify-theme="catppuccin"] [class*="h-[66px]"] {
+  border: 1px solid #45475a80 !important;
+  border-radius: 15px !important;
+  background-color: #1e1e2ee0 !important;
+  backdrop-filter: blur(24px) saturate(1.25);
+}
+
+html:root[data-linerify-theme="catppuccin"] [class*="bg-accent-brand"] {
+  background-color: #cba6f7 !important;
+  color: #11111b !important;
+}
+
+html:root[data-linerify-theme="catppuccin"] [class*="rounded-panel"],
+html:root[data-linerify-theme="catppuccin"] [role="dialog"],
+html:root[data-linerify-theme="catppuccin"] [role="menu"] {
+  border: 1px solid #45475a;
+  background-color: #1e1e2ef5 !important;
+  backdrop-filter: blur(24px);
+}

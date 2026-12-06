@@ -1,0 +1,103 @@
+/* Synthwave — néon magenta/cyan, lueurs contrôlées. */
+
+html:root[data-linerify-theme="synthwave"] {
+  background-color: #0a0414;
+  --bg-canvas: #0a0414;
+  --bg-surface: #140a24;
+  --bg-primary: #0f0719;
+  --bg-elevated: #1b0f30;
+  --bg-panel: #180c2b;
+  --bg-overlay: #0f0719f2;
+  --bg-glass: #24103baa;
+  --surface-glass: #140a24f0;
+  --border-primary: #2c1550;
+  --border-secondary: #3a1c66;
+  --border-tertiary: #50278a;
+  --border-white-alpha-14: #ff6ad50f;
+  --border-white-alpha-33: #22d3ee2e;
+  --text-primary: #fdf2ff;
+  --text-secondary: #f6d9ffe0;
+  --text-tertiary: #d9b3f0a6;
+  --accent-primary: #ff2ea6;
+  --accent-secondary: #ff6ad5;
+  --accent-tertiary: #ffa8e8;
+  --accent-brand: #22d3ee !important;
+  --accent-brand-text: #7ae8f7 !important;
+  --btn-primary-bg: #22d3ee !important;
+  --btn-primary-text: #04121a !important;
+  --fill-subtle: #ff6ad50a;
+  --fill: #ff6ad512;
+  --fill-hover: #ff6ad51f;
+  --fill-strong: #ff6ad52b;
+  --linerify-accent: #ff2ea6;
+  --linerify-backdrop-opacity: 0.55;
+}
+
+html:root[data-linerify-theme="synthwave"] .app-shell-enter {
+  background-color: transparent !important;
+  background-image:
+    radial-gradient(900px 600px at 12% -8%, #ff2ea63d, transparent 60%),
+    radial-gradient(800px 600px at 95% 0%, #22d3ee33, transparent 55%),
+    radial-gradient(800px 500px at 50% 120%, #7c3aed40, transparent 60%),
+    linear-gradient(180deg, #0c0518, #080311);
+}
+
+html:root[data-linerify-theme="synthwave"] main {
+  border: 1px solid #ff2ea626;
+  border-radius: 16px !important;
+  background-image:
+    linear-gradient(180deg, #1a0a2d66, transparent 30%),
+    linear-gradient(180deg, #10071c, #0b0515);
+  box-shadow:
+    inset 0 1px 0 #ff6ad51a,
+    0 0 60px -30px #ff2ea666;
+}
+
+html:root[data-linerify-theme="synthwave"] [class*="h-[66px]"] {
+  border: 1px solid #22d3ee33 !important;
+  border-radius: 14px !important;
+  background-color: #150925e6 !important;
+  background-image: linear-gradient(90deg, #ff2ea614, transparent 35%, transparent 65%, #22d3ee14);
+  backdrop-filter: blur(26px) saturate(1.4);
+  box-shadow:
+    inset 0 1px 0 #ff6ad51f,
+    0 0 40px -18px #ff2ea64d,
+    0 0 40px -18px #22d3ee33;
+}
+
+html:root[data-linerify-theme="synthwave"] [class*="bg-accent-brand"] {
+  background-color: #22d3ee !important;
+  color: #04121a !important;
+  box-shadow:
+    0 0 24px -6px #22d3ee99,
+    0 0 60px -20px #ff2ea666;
+}
+
+html:root[data-linerify-theme="synthwave"] [class*="text-accent-brand"] {
+  color: #7ae8f7 !important;
+  text-shadow: 0 0 18px #22d3ee66;
+}
+
+html:root[data-linerify-theme="synthwave"] [class*="rounded-panel"] {
+  border: 1px solid #ff2ea61f;
+  background-color: #180c2bcc;
+  backdrop-filter: blur(24px) saturate(1.3);
+}
+
+html:root[data-linerify-theme="synthwave"] [role="dialog"],
+html:root[data-linerify-theme="synthwave"] [role="menu"] {
+  border: 1px solid #22d3ee33;
+  background-color: #120820f5 !important;
+  box-shadow:
+    0 30px 80px -30px #000000f5,
+    0 0 50px -24px #ff2ea666;
+}
+
+html:root[data-linerify-theme="synthwave"] ::selection {
+  background: #ff2ea640;
+  color: #fff;
+}
+
+html:root[data-linerify-theme="synthwave"] *:focus-visible {
+  outline-color: #22d3ee99;
+}

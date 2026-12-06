@@ -1,0 +1,7 @@
+{
+  "id": "shuffle-plus",
+  "name": "Shuffle+",
+  "kind": "extension",
+  "description": "Lecture aléatoire réelle (Fisher-Yates) sur la liste visible (Alt+S)",
+  "default": false
+}

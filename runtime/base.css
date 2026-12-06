@@ -1,0 +1,93 @@
+/* Linerify — socle commun, toujours chargé avant le thème. */
+
+:root {
+  --linerify-accent: #a78bfa;
+  --linerify-accent-contrast: #120b20;
+  --linerify-accent-soft: color-mix(in oklab, var(--linerify-accent) 28%, transparent);
+  --linerify-backdrop-opacity: 0.55;
+  --linerify-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::selection {
+  background: var(--linerify-accent-soft);
+  color: var(--text-primary, #fff);
+}
+
+:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--linerify-accent) 65%, transparent);
+  outline-offset: 2px;
+}
+
+/* Interactions plus douces, sans toucher aux durées internes de l'app. */
+button,
+[role="button"],
+a {
+  transition:
+    background-color 0.16s var(--linerify-ease),
+    color 0.16s var(--linerify-ease),
+    border-color 0.16s var(--linerify-ease),
+    opacity 0.16s var(--linerify-ease);
+}
+
+/* Fond d'ambiance alimenté par le plugin cover-backdrop. */
+#linerify-backdrop {
+  position: fixed;
+  inset: -12%;
+  z-index: 0;
+  pointer-events: none;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  filter: blur(64px) saturate(1.45) brightness(0.62);
+  opacity: 0;
+  transform: scale(1.08);
+  transition: opacity 0.9s var(--linerify-ease);
+}
+
+/* Le lecteur plein écran a son propre fond : on masque l'ambiance. */
+html:has([class*="z-[70]"][data-theme="dark"]) #linerify-backdrop {
+  opacity: 0 !important;
+}
+
+#linerify-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    closest-side at 50% 42%,
+    transparent 34%,
+    color-mix(in oklab, var(--bg-canvas, #050509) 82%, transparent) 78%,
+    var(--bg-canvas, #050509) 100%
+  );
+}
+
+html.linerify-backdrop #linerify-backdrop {
+  opacity: var(--linerify-backdrop-opacity);
+}
+
+html.linerify-backdrop .app-shell-enter {
+  background-color: transparent !important;
+}
+
+html.linerify-backdrop main {
+  background-color: color-mix(in oklab, var(--bg-primary, #0a0a0a) 72%, transparent) !important;
+  backdrop-filter: blur(26px) saturate(1.2);
+}
+
+html.linerify-backdrop [class*="h-[66px]"] {
+  background-color: color-mix(in oklab, var(--bg-primary, #0a0a0a) 58%, transparent) !important;
+}
+
+/* Réduction du bruit visuel: masque les barres de défilement résiduelles. */
+html.linerify-quiet-scroll * {
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #linerify-backdrop,
+  button,
+  [role="button"],
+  a {
+    transition: none !important;
+  }
+}
