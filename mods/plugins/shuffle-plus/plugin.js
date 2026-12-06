@@ -23,7 +23,7 @@ Linerify.register({
         var pick = clickable[0];
         pick.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
         pick.click();
-        api.log("Shuffle+ lancé sur", clickable.length, "pistes.");
+        api.log("Shuffle+ applied to", clickable.length, "tracks.");
         return;
       }
       var bar = document.querySelector("[class*='h-[66px]']");

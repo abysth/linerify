@@ -24,7 +24,7 @@ Linerify.register({
       "  <span>Loopy</span>",
       "  <button id='setA'>A: --</button>",
       "  <button id='setB'>B: --</button>",
-      "  <button id='tog'>Boucle: OFF</button>",
+      "  <button id='tog'>Loop: OFF</button>",
       "  <button id='rst'>Reset</button>",
       "</div>"
     ].join("");
@@ -45,7 +45,7 @@ Linerify.register({
     function syncUi() {
       btnA.textContent = "A: " + fmt(startA);
       btnB.textContent = "B: " + fmt(endB);
-      btnTog.textContent = "Boucle: " + (active ? "ON" : "OFF");
+      btnTog.textContent = "Loop: " + (active ? "ON" : "OFF");
       btnTog.classList.toggle("on", active);
     }
 

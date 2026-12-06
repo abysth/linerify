@@ -1,7 +1,7 @@
 Linerify.register({
   id: "grain",
   name: "Grain",
-  description: "Texture argentique discrète sur l'interface",
+  description: "Subtle analog film grain texture overlay",
 
   setup: function () {
     if (document.getElementById("linerify-grain")) return;

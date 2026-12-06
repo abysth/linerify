@@ -1,0 +1,15 @@
+{
+  "id": "particles",
+  "name": "Floating Particles",
+  "kind": "plugin",
+  "description": "Soft glowing particles drifting across the interface",
+  "default": false,
+  "settings": [
+    {
+      "key": "twinkle",
+      "label": "Twinkling opacity",
+      "type": "boolean",
+      "default": true
+    }
+  ]
+}

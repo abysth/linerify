@@ -14,7 +14,7 @@ function loadAsar() {
       asarModule = require("@electron/asar");
     } catch {
       throw new Error(
-        "Dépendance @electron/asar absente. Lance `npm install` dans le dossier linerify."
+        "Missing @electron/asar dependency. Run `npm install` inside the linerify folder."
       );
     }
   }
@@ -68,7 +68,7 @@ export async function ensureDistFromAsar(asarPath, version) {
     try {
       buffer = asar.extractFile(asarPath, relative);
     } catch (error) {
-      throw new Error(`Extraction impossible de ${relative}: ${error.message}`);
+      throw new Error(`Could not extract ${relative}: ${error.message}`);
     }
     if (!Buffer.isBuffer(buffer)) continue;
     await fsp.mkdir(path.dirname(destination), { recursive: true });
@@ -78,7 +78,7 @@ export async function ensureDistFromAsar(asarPath, version) {
 
   if (!fs.existsSync(index)) {
     throw new Error(
-      "dist/index.html introuvable dans app.asar. Vérifie l'installation de Liner."
+      "dist/index.html not found inside app.asar. Check your Liner installation."
     );
   }
   return target;

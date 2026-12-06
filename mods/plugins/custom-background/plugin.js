@@ -1,6 +1,6 @@
 Linerify.register({
   id: "custom-background",
-  name: "Fond personnalisé",
+  name: "Custom Background",
 
   setup: function (api) {
     var LS_KEY = "linerify:custom-bg";

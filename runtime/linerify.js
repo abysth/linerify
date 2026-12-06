@@ -1,5 +1,5 @@
 /*
- * Linerify runtime — injecté dans le renderer de Liner.
+ * Linerify runtime — injected into the Liner renderer.
  * API globale: window.Linerify
  */
 (function () {
@@ -35,7 +35,7 @@
     try {
       localStorage.setItem(key, JSON.stringify(value));
     } catch (e) {
-      /* stockage indisponible */
+      /* storage unavailable */
     }
   }
 
@@ -466,14 +466,14 @@
     var search = document.createElement("input");
     search.className = "search";
     search.type = "search";
-    search.placeholder = "Rechercher thème, extension, plugin…";
+    search.placeholder = "Search theme, extension, plugin…";
 
     var tabs = document.createElement("div");
     tabs.className = "tabs";
     var currentTab = "all";
     var tabDefs = [
-      { id: "all", label: "Tout" },
-      { id: "themes", label: "Thèmes" },
+      { id: "all", label: "All" },
+      { id: "themes", label: "Themes" },
       { id: "extensions", label: "Extensions" },
       { id: "plugins", label: "Plugins" },
       { id: "studio", label: "Studio" }
@@ -499,7 +499,7 @@
     var themeSection = document.createElement("div");
     var themeGroup = document.createElement("div");
     themeGroup.className = "group";
-    themeGroup.textContent = "Thèmes (" + CFG.themes.length + ")";
+    themeGroup.textContent = "Themes (" + CFG.themes.length + ")";
     var themeGrid = document.createElement("div");
     themeGrid.className = "theme-grid";
     var themeCards = [];
@@ -639,17 +639,17 @@
 
     var bgGrp = document.createElement("div");
     bgGrp.className = "group";
-    bgGrp.textContent = "Image & Fond d'écran";
+    bgGrp.textContent = "Background Image & Wallpaper";
     studioSection.appendChild(bgGrp);
 
     var presetChips = document.createElement("div");
     presetChips.className = "s-chips";
     [
-      { id: "nebula", label: "Nébuleuse" },
+      { id: "nebula", label: "Nebula" },
       { id: "tokyo", label: "Tokyo" },
-      { id: "aurora", label: "Aurore" },
+      { id: "aurora", label: "Aurora" },
       { id: "sunset", label: "Sunset" },
-      { id: "emerald", label: "Émeraude" }
+      { id: "emerald", label: "Emerald" }
     ].forEach(function (p) {
       var b = document.createElement("button");
       b.type = "button";
@@ -667,12 +667,12 @@
     var urlInp = document.createElement("input");
     urlInp.className = "s-inp";
     urlInp.type = "url";
-    urlInp.placeholder = "URL d'image (https://...)";
+    urlInp.placeholder = "Image URL (https://...)";
     urlInp.value = read("linerify:custom-bg", {}).url || "";
     var urlBtn = document.createElement("button");
     urlBtn.type = "button";
     urlBtn.className = "s-btn";
-    urlBtn.textContent = "OK";
+    urlBtn.textContent = "Apply";
     urlBtn.addEventListener("click", function () {
       if (urlInp.value.trim()) updateBg({ mode: "url", url: urlInp.value.trim() });
     });
@@ -688,7 +688,7 @@
     var fileBtn = document.createElement("button");
     fileBtn.type = "button";
     fileBtn.className = "s-btn";
-    fileBtn.textContent = "Importer une image locale…";
+    fileBtn.textContent = "Upload local image…";
     fileBtn.addEventListener("click", function () { fileInp.click(); });
     fileInp.addEventListener("change", function () {
       var f = fileInp.files && fileInp.files[0];
@@ -713,7 +713,7 @@
     var bgOffBtn = document.createElement("button");
     bgOffBtn.type = "button";
     bgOffBtn.className = "s-btn";
-    bgOffBtn.textContent = "Désactiver";
+    bgOffBtn.textContent = "Disable";
     bgOffBtn.addEventListener("click", function () {
       setEnabled("custom-background", false);
     });
@@ -747,14 +747,14 @@
       studioSection.appendChild(row);
     }
 
-    makeSlider("Opacité fond", "opacity", 0.1, 1, 0.05, 0.55, function (v) { return Math.round(v * 100) + "%"; });
-    makeSlider("Flou fond", "blur", 0, 50, 1, 14, function (v) { return v + "px"; });
-    makeSlider("Luminosité", "brightness", 0.25, 1.3, 0.05, 0.72, function (v) { return Math.round(v * 100) + "%"; });
-    makeSlider("Opacité UI", "glassAlpha", 0.25, 0.95, 0.05, 0.68, function (v) { return Math.round(v * 100) + "%"; });
+    makeSlider("BG Opacity", "opacity", 0.1, 1, 0.05, 0.55, function (v) { return Math.round(v * 100) + "%"; });
+    makeSlider("BG Blur", "blur", 0, 50, 1, 14, function (v) { return v + "px"; });
+    makeSlider("Brightness", "brightness", 0.25, 1.3, 0.05, 0.72, function (v) { return Math.round(v * 100) + "%"; });
+    makeSlider("UI Opacity", "glassAlpha", 0.25, 0.95, 0.05, 0.68, function (v) { return Math.round(v * 100) + "%"; });
 
     var styleGrp = document.createElement("div");
     styleGrp.className = "group";
-    styleGrp.textContent = "Style & Couleurs";
+    styleGrp.textContent = "Style & Colors";
     studioSection.appendChild(styleGrp);
 
     var studioState = read(LS.studio, {});
@@ -763,7 +763,7 @@
     accRow.className = "studio-row";
     var accLbl = document.createElement("span");
     accLbl.className = "studio-lbl";
-    accLbl.textContent = "Couleur d'accent";
+    accLbl.textContent = "Accent color";
     var accInp = document.createElement("input");
     accInp.type = "color";
     accInp.value = studioState.accent || "#a78bfa";
@@ -784,7 +784,7 @@
     radRow.className = "studio-row";
     var radLbl = document.createElement("span");
     radLbl.className = "studio-lbl";
-    radLbl.textContent = "Arrondi UI";
+    radLbl.textContent = "Corner radius";
     var radRng = document.createElement("input");
     radRng.type = "range";
     radRng.min = "0";
@@ -806,11 +806,11 @@
     fontRow.className = "studio-row";
     var fontLbl = document.createElement("span");
     fontLbl.className = "studio-lbl";
-    fontLbl.textContent = "Police";
+    fontLbl.textContent = "Font family";
     var fontSel = document.createElement("select");
     fontSel.style.width = "160px";
     [
-      { v: "", l: "Par défaut" },
+      { v: "", l: "Default" },
       { v: "'Inter', sans-serif", l: "Inter" },
       { v: "system-ui, sans-serif", l: "System UI" },
       { v: "'JetBrains Mono', monospace", l: "JetBrains Mono" },
@@ -830,12 +830,12 @@
 
     var cssGrp = document.createElement("div");
     cssGrp.className = "group";
-    cssGrp.textContent = "CSS personnalisé (Live)";
+    cssGrp.textContent = "Custom CSS (Live)";
     studioSection.appendChild(cssGrp);
 
     var cssArea = document.createElement("textarea");
     cssArea.className = "s-area";
-    cssArea.placeholder = "/* Ex: main { border-color: #ff6fae !important; } */";
+    cssArea.placeholder = "/* e.g. main { border-color: #ff6fae !important; } */";
     cssArea.value = studioState.css || "";
     cssArea.addEventListener("input", function () {
       applyStudio({ css: cssArea.value });
@@ -845,7 +845,7 @@
     var rstAll = document.createElement("button");
     rstAll.type = "button";
     rstAll.className = "s-btn";
-    rstAll.textContent = "Réinitialiser tout le Studio";
+    rstAll.textContent = "Reset all Studio settings";
     rstAll.addEventListener("click", function () {
       write(LS.studio, {});
       applyStudio({});
@@ -898,7 +898,7 @@
 
     var hint = document.createElement("div");
     hint.className = "hint";
-    hint.textContent = "Ctrl+Alt+L ouvre ce panneau. Les mods sont injectés au démarrage de Liner.";
+    hint.textContent = "Ctrl+Alt+L opens this panel. Alt+Shift+M opens Marketplace.";
     body.appendChild(hint);
 
     var foot = document.createElement("div");
@@ -915,14 +915,14 @@
     var reload = document.createElement("button");
     reload.className = "btn primary";
     reload.type = "button";
-    reload.textContent = "Recharger";
+    reload.textContent = "Reload";
     reload.addEventListener("click", function () {
       location.reload();
     });
     var closeBtn = document.createElement("button");
     closeBtn.className = "btn";
     closeBtn.type = "button";
-    closeBtn.textContent = "Fermer";
+    closeBtn.textContent = "Close";
     closeBtn.addEventListener("click", function () {
       togglePanel(false);
     });
@@ -994,7 +994,7 @@
       if (window.__LINERIFY_OPEN_MARKETPLACE__) window.__LINERIFY_OPEN_MARKETPLACE__();
     }));
 
-    bar.appendChild(makeBtn("Linerify", "Panneau & Studio (Ctrl+Alt+L)", true, function () {
+    bar.appendChild(makeBtn("Linerify", "Panel & Studio (Ctrl+Alt+L)", true, function () {
       togglePanel();
     }));
   }
@@ -1003,13 +1003,14 @@
     if (dockHost) return;
     dockHost = document.createElement("div");
     dockHost.id = "linerify-dock-host";
-    dockHost.style.cssText = "position:fixed;top:4px;right:148px;z-index:2147482950;pointer-events:none;-webkit-app-region:no-drag";
+    dockHost.style.cssText = "position:fixed;top:4px;right:126px;max-width:calc(100vw - 380px);z-index:2147482950;pointer-events:none;-webkit-app-region:no-drag";
     var sh = dockHost.attachShadow({ mode: "open" });
     var st = document.createElement("style");
     st.textContent = [
       ":host{all:initial;font-family:'Inter',system-ui,sans-serif}",
-      ".dock{display:flex;align-items:center;gap:5px;pointer-events:auto;-webkit-app-region:no-drag;padding:2px 4px;border-radius:999px;background:rgba(14,14,22,.62);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px)}",
-      ".dbtn{border:0;background:rgba(255,255,255,.07);color:#eef0fa;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:500;cursor:pointer;transition:background .15s;white-space:nowrap;-webkit-app-region:no-drag}",
+      ".dock{display:flex;align-items:center;gap:4px;pointer-events:auto;-webkit-app-region:no-drag;padding:2px 4px;border-radius:999px;background:rgba(12,12,20,.68);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(16px);overflow-x:auto;scrollbar-width:none}",
+      ".dock::-webkit-scrollbar{display:none}",
+      ".dbtn{border:0;background:rgba(255,255,255,.07);color:#eef0fa;border-radius:999px;padding:3px 8px;font-size:10.5px;font-weight:500;cursor:pointer;transition:background .15s;white-space:nowrap;-webkit-app-region:no-drag}",
       ".dbtn:hover{background:rgba(255,255,255,.18)}",
       ".dbtn.pri{background:var(--linerify-accent,#a78bfa);color:#110b22;font-weight:600}"
     ].join("");

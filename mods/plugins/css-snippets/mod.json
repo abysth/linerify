@@ -2,12 +2,32 @@
   "id": "css-snippets",
   "name": "CSS Snippets",
   "kind": "plugin",
-  "description": "Ajustements visuels Spicetify Marketplace (scrollbars, pochettes, sidebar)",
+  "description": "Spicetify Marketplace visual tweaks (scrollbars, covers, sidebar)",
   "default": true,
   "settings": [
-    { "key": "hideScrollbars", "label": "Masquer les barres de défilement", "type": "boolean", "default": true },
-    { "key": "roundCovers", "label": "Pochettes très arrondies", "type": "boolean", "default": false },
-    { "key": "compactSidebar", "label": "Barre latérale compacte", "type": "boolean", "default": false },
-    { "key": "smoothHover", "label": "Survol doux des cartes", "type": "boolean", "default": true }
+    {
+      "key": "hideScrollbars",
+      "label": "Hide scrollbars",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "roundCovers",
+      "label": "Extra rounded covers",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "key": "compactSidebar",
+      "label": "Compact sidebar",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "key": "smoothHover",
+      "label": "Smooth card hover",
+      "type": "boolean",
+      "default": true
+    }
   ]
 }

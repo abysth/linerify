@@ -29,34 +29,34 @@ function slugify(value) {
 }
 
 function fail(message) {
-  line(red("erreur") + " " + message);
+  line(red("error") + " " + message);
   process.exitCode = 1;
 }
 
 function activeLabel(active) {
   if (active.kind === "linerify") return green("Linerify");
-  if (active.kind === "external") return yellow("bundle officiel");
-  return dim("renderer intégré (asar)");
+  if (active.kind === "external") return yellow("official bundle");
+  return dim("built-in renderer (asar)");
 }
 
 function printStatus() {
   const info = status();
   if (!info.install) {
-    fail("Liner introuvable (app.asar non trouvé).");
+    fail("Liner not found (app.asar not found).");
     return;
   }
 
   line(bold("Liner") + "  " + info.install.dir + dim("  v" + (info.appVersion || "?")));
-  line("Moteur  " + activeLabel(info.active) + (info.active.version ? dim("  v" + info.active.version) : ""));
-  line("Build   " + (info.installed ? green("présent") : dim("absent")) + (info.installed ? (info.patched ? dim("  patché") : red("  non patché")) : ""));
-  line("Thème   " + (info.config.theme || dim("—")));
+  line("Engine  " + activeLabel(info.active) + (info.active.version ? dim("  v" + info.active.version) : ""));
+  line("Build   " + (info.installed ? green("present") : dim("absent")) + (info.installed ? (info.patched ? dim("  patched") : red("  not patched")) : ""));
+  line("Theme   " + (info.config.theme || dim("—")));
   const enabled = Array.isArray(info.config.enabled) ? info.config.enabled : defaultEnabled(info.plugins);
-  line("Plugins " + (enabled.length ? enabled.join(", ") : dim("aucun")));
+  line("Plugins " + (enabled.length ? enabled.join(", ") : dim("none")));
   if (info.config.appliedAt) {
-    line(dim("Appliqué le " + new Date(info.config.appliedAt).toLocaleString("fr-FR")));
+    line(dim("Applied on " + new Date(info.config.appliedAt).toLocaleString("en-GB")));
   }
   if (info.drift) {
-    line(yellow("Liner a été mis à jour (" + info.appVersion + ") depuis le dernier apply: relance `linerify apply`."));
+    line(yellow("Liner was updated (" + info.appVersion + ") since the last apply: run `linerify apply` again."));
   }
 }
 
@@ -66,8 +66,8 @@ function printList() {
   const config = loadConfig();
   const enabled = new Set(Array.isArray(config.enabled) ? config.enabled : defaultEnabled(plugins));
 
-  line(bold("Thèmes"));
-  if (!themes.length) line(dim("  aucun"));
+  line(bold("Themes"));
+  if (!themes.length) line(dim("  none"));
   for (const theme of themes) {
     const mark = theme.id === config.theme ? cyan("*") : " ";
     line(` ${mark} ${theme.name} ${dim("(" + theme.id + ")")}`);
@@ -79,7 +79,7 @@ function printList() {
 
   line("");
   line(bold("Plugins"));
-  if (!plugList.length) line(dim("  aucun"));
+  if (!plugList.length) line(dim("  none"));
   for (const plugin of plugList) {
     const on = enabled.has(plugin.id);
     line(` ${on ? green("[x]") : dim("[ ]")} ${plugin.name} ${dim("(" + plugin.id + ")")}`);
@@ -88,7 +88,7 @@ function printList() {
 
   line("");
   line(bold("Extensions"));
-  if (!extList.length) line(dim("  aucune"));
+  if (!extList.length) line(dim("  none"));
   for (const ext of extList) {
     const on = enabled.has(ext.id);
     line(` ${on ? green("[x]") : dim("[ ]")} ${ext.name} ${dim("(" + ext.id + ")")}`);
@@ -101,7 +101,7 @@ async function printApply(options) {
   if (options.theme) {
     const themes = listMods("themes");
     if (!themes.some((theme) => theme.id === options.theme)) {
-      fail(`Thème inconnu: ${options.theme}`);
+      fail(`Unknown theme: ${options.theme}`);
       return;
     }
     config.theme = options.theme;
@@ -110,11 +110,11 @@ async function printApply(options) {
 
   try {
     const result = await apply();
-    line(green("ok") + " bundle généré " + dim(result.dist));
-    line("   thème   " + result.config.theme);
-    line("   plugins " + (result.config.enabled.length ? result.config.enabled.join(", ") : "aucun"));
+    line(green("ok") + " bundle generated " + dim(result.dist));
+    line("   theme   " + result.config.theme);
+    line("   plugins " + (result.config.enabled.length ? result.config.enabled.join(", ") : "none"));
     line("");
-    line("Ferme puis relance Liner" + dim(" (ou bouton Recharger dans le panneau Ctrl+Alt+L si l'app tourne déjà sous Linerify)."));
+    line("Close and relaunch Liner" + dim(" (or click Reload in the Ctrl+Alt+L panel if the app is already running under Linerify)."));
   } catch (error) {
     fail(error.message);
   }
@@ -127,7 +127,7 @@ async function setEnabled(ids, value) {
 
   for (const id of ids) {
     if (!plugins.some((plugin) => plugin.id === id)) {
-      fail(`Plugin inconnu: ${id}`);
+      fail(`Unknown plugin: ${id}`);
       return;
     }
     if (value) enabled.add(id);
@@ -142,7 +142,7 @@ async function setEnabled(ids, value) {
 async function setTheme(id) {
   const themes = listMods("themes");
   if (!themes.some((theme) => theme.id === id)) {
-    fail(`Thème inconnu: ${id}`);
+    fail(`Unknown theme: ${id}`);
     return;
   }
   const config = loadConfig();
@@ -153,19 +153,19 @@ async function setTheme(id) {
 
 async function newTheme(name) {
   const id = slugify(name);
-  if (!id) return fail("Nom de thème invalide.");
+  if (!id) return fail("Invalid theme name.");
   const dir = path.join(modsDir(), "themes", id);
-  if (fs.existsSync(dir)) return fail(`Le thème ${id} existe déjà.`);
+  if (fs.existsSync(dir)) return fail(`Theme ${id} already exists.`);
   await fsp.mkdir(dir, { recursive: true });
   await fsp.writeFile(
     path.join(dir, "theme.json"),
-    JSON.stringify({ id, name, description: "Mon thème Linerify" }, null, 2) + "\n",
+    JSON.stringify({ id, name, description: "My Linerify theme" }, null, 2) + "\n",
     "utf8"
   );
   await fsp.writeFile(
     path.join(dir, "theme.css"),
     [
-      `/* ${name} — toutes les règles sont limitées à ce thème. */`,
+      `/* ${name} — every rule is scoped to this theme. */`,
       "",
       `html:root[data-linerify-theme="${id}"] {`,
       "  --bg-canvas: #0b0b12;",
@@ -183,19 +183,19 @@ async function newTheme(name) {
     ].join("\n"),
     "utf8"
   );
-  line(green("ok") + " thème créé " + dim(dir));
-  line("Édite theme.css puis lance `linerify apply`.");
+  line(green("ok") + " theme created " + dim(dir));
+  line("Edit theme.css then run `linerify apply`.");
 }
 
 async function newPlugin(name) {
   const id = slugify(name);
-  if (!id) return fail("Nom de plugin invalide.");
+  if (!id) return fail("Invalid plugin name.");
   const dir = path.join(modsDir(), "plugins", id);
-  if (fs.existsSync(dir)) return fail(`Le plugin ${id} existe déjà.`);
+  if (fs.existsSync(dir)) return fail(`Plugin ${id} already exists.`);
   await fsp.mkdir(dir, { recursive: true });
   await fsp.writeFile(
     path.join(dir, "mod.json"),
-    JSON.stringify({ id, name, description: "Mon plugin Linerify", default: false }, null, 2) + "\n",
+    JSON.stringify({ id, name, description: "My Linerify plugin", default: false }, null, 2) + "\n",
     "utf8"
   );
   await fsp.writeFile(
@@ -206,58 +206,58 @@ async function newPlugin(name) {
       `  name: "${name}",`,
       "",
       "  setup: function (api) {",
-      "    api.log('activé');",
+      "    api.log('enabled');",
       "    // api.addStyle(`...`);",
       "    // api.onTrack(function (track) { ... });",
       "    // api.waitFor('main').then(function (node) { ... });",
       "  },",
       "",
       "  teardown: function () {",
-      "    // nettoyage",
+      "    // cleanup",
       "  }",
       "});",
       ""
     ].join("\n"),
     "utf8"
   );
-  line(green("ok") + " plugin créé " + dim(dir));
-  line("Lance `linerify enable " + id + "` puis `linerify apply`.");
+  line(green("ok") + " plugin created " + dim(dir));
+  line("Run `linerify enable " + id + "` then `linerify apply`.");
 }
 
 function doctor() {
   const info = status();
   const checks = [];
   checks.push(["Node >= 20", Number(process.versions.node.split(".")[0]) >= 20]);
-  checks.push(["Liner installé", !!info.install]);
+  checks.push(["Liner installed", !!info.install]);
   if (info.install) {
-    checks.push(["app.asar lisible", fs.existsSync(info.install.asar)]);
-    checks.push(["package.json lisible", !!info.appVersion]);
+    checks.push(["app.asar readable", fs.existsSync(info.install.asar)]);
+    checks.push(["package.json readable", !!info.appVersion]);
   }
-  checks.push(["Dossier de données", fs.existsSync(bundlesDir()) || fs.existsSync(homeDir())]);
+  checks.push(["Data folder", fs.existsSync(bundlesDir()) || fs.existsSync(homeDir())]);
   checks.push(["Config", fs.existsSync(path.join(homeDir(), "config.json"))]);
-  checks.push(["Thèmes", info.themes.length > 0]);
+  checks.push(["Themes", info.themes.length > 0]);
   checks.push(["Plugins", info.plugins.length > 0]);
   if (info.installed) {
-    checks.push(["Index patché", info.patched]);
-    checks.push(["Bundle actif", isOurs(info.state)]);
+    checks.push(["Index patched", info.patched]);
+    checks.push(["Active bundle", isOurs(info.state)]);
   }
   if (info.themes.length) {
-    checks.push(["Thème sélectionné existe", info.themes.some((theme) => theme.id === info.config.theme)]);
+    checks.push(["Selected theme exists", info.themes.some((theme) => theme.id === info.config.theme)]);
   }
   if (Array.isArray(info.config.enabled)) {
     checks.push([
-      "Plugins activés connus",
+      "Enabled plugins known",
       info.config.enabled.every((id) => info.plugins.some((plugin) => plugin.id === id)),
     ]);
   }
-  checks.push(["Pas de dérive de version", !info.drift]);
+  checks.push(["No version drift", !info.drift]);
 
   for (const [label, ok] of checks) {
     line((ok ? green("✓") : red("✗")) + " " + label);
   }
   const failed = checks.filter(([, ok]) => !ok).length;
   line("");
-  line(failed ? yellow(failed + " point(s) à corriger.") : green("Tout est en ordre."));
+  line(failed ? yellow(failed + " item(s) to fix.") : green("All good."));
 }
 
 function openFolder(target) {
@@ -269,7 +269,7 @@ function openFolder(target) {
         : target === "build"
           ? buildDir()
           : homeDir();
-  if (!fs.existsSync(dir)) return fail(`Dossier absent: ${dir}`);
+  if (!fs.existsSync(dir)) return fail(`Folder missing: ${dir}`);
   if (process.platform === "win32") {
     spawn("explorer.exe", [dir], { detached: true, stdio: "ignore" }).unref();
   } else {
@@ -279,22 +279,22 @@ function openFolder(target) {
 }
 
 function help() {
-  line(bold("linerify") + " — thèmes et plugins pour Liner");
+  line(bold("linerify") + " — themes and plugins for Liner");
   line("");
-  line(bold("Commandes"));
-  line("  status                  état de l'installation et du moteur");
-  line("  list                    thèmes et plugins disponibles");
-  line("  apply [--theme <id>]    génère et injecte le bundle");
-  line("  restore                 revient au renderer d'origine");
-  line("  theme <id>              change de thème (apply inclus)");
-  line("  enable <id...>          active des plugins (apply inclus)");
-  line("  disable <id...>         désactive des plugins (apply inclus)");
-  line("  new-theme <nom>         crée un thème vide");
-  line("  new-plugin <nom>        crée un plugin vide");
+  line(bold("Commands"));
+  line("  status                  installation and engine state");
+  line("  list                    available themes and plugins");
+  line("  apply [--theme <id>]    build and inject the bundle");
+  line("  restore                 restore the original renderer");
+  line("  theme <id>              switch theme (apply included)");
+  line("  enable <id...>          enable plugins (apply included)");
+  line("  disable <id...>         disable plugins (apply included)");
+  line("  new-theme <name>        create an empty theme");
+  line("  new-plugin <name>       create an empty plugin");
   line("  doctor                  diagnostics");
   line("  open [themes|plugins|build|home]");
   line("");
-  line(dim("Raccourci dans Liner: Ctrl+Alt+L ouvre le panneau Linerify."));
+  line(dim("Shortcut in Liner: Ctrl+Alt+L opens the Linerify panel."));
 }
 
 export async function run(argv) {
@@ -320,8 +320,8 @@ export async function run(argv) {
       }
       case "restore": {
         const result = await restore();
-        line(green("ok") + " renderer d'origine restauré" + (result.restoredBackup ? dim(" (sauvegarde réappliquée)") : ""));
-        line("Relance Liner.");
+        line(green("ok") + " original renderer restored" + (result.restoredBackup ? dim(" (backup reapplied)") : ""));
+        line("Relaunch Liner.");
         break;
       }
       case "theme":
@@ -337,10 +337,10 @@ export async function run(argv) {
         else await setEnabled(rest, false);
         break;
       case "new-theme":
-        await newTheme(rest.join(" ") || "Mon thème");
+        await newTheme(rest.join(" ") || "My theme");
         break;
       case "new-plugin":
-        await newPlugin(rest.join(" ") || "Mon plugin");
+        await newPlugin(rest.join(" ") || "My plugin");
         break;
       case "doctor":
         doctor();
@@ -349,7 +349,7 @@ export async function run(argv) {
         openFolder(rest[0] || "home");
         break;
       default:
-        fail(`Commande inconnue: ${command}`);
+        fail(`Unknown command: ${command}`);
         help();
     }
   } catch (error) {

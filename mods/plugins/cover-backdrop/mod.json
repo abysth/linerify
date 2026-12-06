@@ -1,6 +1,6 @@
 {
   "id": "cover-backdrop",
-  "name": "Fond pochette",
-  "description": "La pochette du morceau, floutée en arrière-plan",
+  "name": "Blurred Cover Backdrop",
+  "description": "Blurred album artwork behind the interface",
   "default": true
 }

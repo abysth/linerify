@@ -1,0 +1,15 @@
+{
+  "id": "night-light",
+  "name": "Night Light",
+  "kind": "plugin",
+  "description": "Warm amber filter for late-night listening (Alt+N)",
+  "default": false,
+  "settings": [
+    {
+      "key": "strong",
+      "label": "Stronger warmth",
+      "type": "boolean",
+      "default": false
+    }
+  ]
+}

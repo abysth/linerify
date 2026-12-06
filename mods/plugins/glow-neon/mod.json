@@ -1,0 +1,15 @@
+{
+  "id": "glow-neon",
+  "name": "Neon Glow",
+  "kind": "plugin",
+  "description": "Neon accent glow on covers, buttons and the player bar",
+  "default": false,
+  "settings": [
+    {
+      "key": "pulsate",
+      "label": "Pulsing glow animation",
+      "type": "boolean",
+      "default": true
+    }
+  ]
+}

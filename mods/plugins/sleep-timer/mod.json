@@ -2,6 +2,6 @@
   "id": "sleep-timer",
   "name": "Sleep Timer",
   "kind": "extension",
-  "description": "Minuteur de mise en pause automatique (15, 30, 45, 60 min) (Alt+T)",
+  "description": "Auto-pause sleep timer (15, 30, 45, 60 min) (Alt+T)",
   "default": false
 }

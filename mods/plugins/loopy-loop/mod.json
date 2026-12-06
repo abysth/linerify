@@ -2,6 +2,6 @@
   "id": "loopy-loop",
   "name": "Loopy Loop",
   "kind": "extension",
-  "description": "Boucle A-B personnalisée sur le morceau en cours (Alt+B)",
+  "description": "Custom A-B loop on the current track (Alt+B)",
   "default": false
 }

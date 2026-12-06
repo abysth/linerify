@@ -1,0 +1,15 @@
+{
+  "id": "glassmorphism",
+  "name": "Glassmorphism",
+  "kind": "plugin",
+  "description": "Frosted translucent glass panels across the whole interface",
+  "default": false,
+  "settings": [
+    {
+      "key": "strong",
+      "label": "Stronger blur & transparency",
+      "type": "boolean",
+      "default": false
+    }
+  ]
+}

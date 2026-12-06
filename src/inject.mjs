@@ -106,7 +106,7 @@ export async function apply(options = {}) {
   const install = findInstall();
   if (!install) {
     throw new Error(
-      "Installation de Liner introuvable. Attendu: %LOCALAPPDATA%\\Programs\\liner\\resources\\app.asar"
+      "Liner installation not found. Expected: %LOCALAPPDATA%\\Programs\\liner\\resources\\app.asar"
     );
   }
 
@@ -115,7 +115,7 @@ export async function apply(options = {}) {
   const themes = listMods("themes");
   const plugins = listMods("plugins");
 
-  if (!themes.length) throw new Error("Aucun thème dans mods/themes.");
+  if (!themes.length) throw new Error("No themes found in mods/themes.");
 
   const selection = resolveSelection(config, themes, plugins);
   if (config.enabled === null) config.enabled = defaultEnabled(plugins);
@@ -186,7 +186,7 @@ export async function restore() {
       try {
         fs.unlinkSync(statePath);
       } catch {
-        /* déjà absent */
+        /* already absent */
       }
     }
     fs.rmSync(stateBackupPath(), { force: true });
@@ -196,7 +196,7 @@ export async function restore() {
       try {
         fs.unlinkSync(statePath);
       } catch {
-        /* déjà absent */
+        /* already absent */
       }
     }
   }
@@ -210,7 +210,7 @@ export async function restore() {
 
 export function requireInstall() {
   const install = findInstall();
-  if (!install) throw new Error("Installation de Liner introuvable.");
+  if (!install) throw new Error("Liner installation not found.");
   return install;
 }
 

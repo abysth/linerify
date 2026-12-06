@@ -30,18 +30,18 @@ Linerify.register({
     };
 
     var SNIPPETS = [
-      { id: "hide-scrollbars", name: "Hide Scrollbars", desc: "Masque toutes les barres de défilement", css: "*{scrollbar-width:none!important}*::-webkit-scrollbar{width:0!important;height:0!important}" },
-      { id: "rounded-covers", name: "Rounded Covers", desc: "Pochettes très arrondies (18px)", css: "main img,[class*='aspect-square']{border-radius:18px!important}" },
-      { id: "sharp-ui", name: "Sharp / Square UI", desc: "Angles nets façon studio (4px)", css: "main,[class*='h-[66px]'],[class*='rounded-panel'],main img{border-radius:4px!important}" },
-      { id: "compact-sidebar", name: "Compact Sidebar", desc: "Réduit la largeur de la barre latérale", css: "aside{max-width:200px!important}" },
-      { id: "floating-pill-bar", name: "Floating Pill Player", desc: "Barre de lecture en pilule flottante", css: "[class*='h-[66px]']{border-radius:999px!important;margin:0 14px 10px!important}" },
-      { id: "glass-sidebar", name: "Translucent Sidebar", desc: "Barre latérale en verre translucide", css: "aside{background-color:rgba(15,15,24,.45)!important;backdrop-filter:blur(22px)}" },
-      { id: "hover-lift", name: "Smooth Card Hover", desc: "Légère élévation des cartes au survol", css: "main [class*='group']:hover{transform:translateY(-3px);transition:transform .2s ease}" },
-      { id: "hide-promos", name: "Hide Promo Banners", desc: "Masque les bannières promotionnelles éventuelles", css: "[class*='upgrade'],[class*='promo'],[data-promo]{display:none!important}" },
-      { id: "glow-accent", name: "Accent Glow", desc: "Ajoute une lueur douce aux boutons d'accent", css: "[class*='bg-accent-brand']{box-shadow:0 0 22px -4px var(--linerify-accent,#a78bfa)!important}" },
-      { id: "larger-covers", name: "Zoom Covers on Hover", desc: "Zoom subtil sur les pochettes au survol", css: "main [class*='aspect-square'] img:hover{transform:scale(1.04);transition:transform .25s ease}" },
-      { id: "clean-borders", name: "Borderless Minimal", desc: "Supprime les bordures de séparation", css: "main,aside,[class*='rounded-panel']{border-color:transparent!important}" },
-      { id: "dim-inactive", name: "Dim Idle Controls", desc: "Atténue la barre de lecture au repos", css: "[class*='h-[66px]']{opacity:.88;transition:opacity .2s}[class*='h-[66px]']:hover{opacity:1}" }
+      { id: "hide-scrollbars", name: "Hide Scrollbars", desc: "Hide all scrollbars across the UI", css: "*{scrollbar-width:none!important}*::-webkit-scrollbar{width:0!important;height:0!important}" },
+      { id: "rounded-covers", name: "Rounded Covers", desc: "Extra rounded album artwork (18px)", css: "main img,[class*='aspect-square']{border-radius:18px!important}" },
+      { id: "sharp-ui", name: "Sharp / Square UI", desc: "Crisp studio-style corners (4px)", css: "main,[class*='h-[66px]'],[class*='rounded-panel'],main img{border-radius:4px!important}" },
+      { id: "compact-sidebar", name: "Compact Sidebar", desc: "Reduce left sidebar width", css: "aside{max-width:200px!important}" },
+      { id: "floating-pill-bar", name: "Floating Pill Player", desc: "Turn player bar into a floating pill", css: "[class*='h-[66px]']{border-radius:999px!important;margin:0 14px 10px!important}" },
+      { id: "glass-sidebar", name: "Translucent Sidebar", desc: "Frosted glass left sidebar", css: "aside{background-color:rgba(15,15,24,.45)!important;backdrop-filter:blur(22px)}" },
+      { id: "hover-lift", name: "Smooth Card Hover", desc: "Subtle lift animation on card hover", css: "main [class*='group']:hover{transform:translateY(-3px);transition:transform .2s ease}" },
+      { id: "hide-promos", name: "Hide Promo Banners", desc: "Hide promotional & upgrade banners", css: "[class*='upgrade'],[class*='promo'],[data-promo]{display:none!important}" },
+      { id: "glow-accent", name: "Accent Glow", desc: "Add soft glow to accent buttons", css: "[class*='bg-accent-brand']{box-shadow:0 0 22px -4px var(--linerify-accent,#a78bfa)!important}" },
+      { id: "larger-covers", name: "Zoom Covers on Hover", desc: "Subtle zoom on album covers when hovered", css: "main [class*='aspect-square'] img:hover{transform:scale(1.04);transition:transform .25s ease}" },
+      { id: "clean-borders", name: "Borderless Minimal", desc: "Remove panel separator borders", css: "main,aside,[class*='rounded-panel']{border-color:transparent!important}" },
+      { id: "dim-inactive", name: "Dim Idle Controls", desc: "Slightly dim player bar when idle", css: "[class*='h-[66px]']{opacity:.88;transition:opacity .2s}[class*='h-[66px]']:hover{opacity:1}" }
     ];
 
     function readJson(k, fb) {
@@ -102,14 +102,14 @@ Linerify.register({
       "  <div class='store'>",
       "    <div class='top'>",
       "      <div class='brand'><span class='dot'></span>Linerify Marketplace</div>",
-      "      <input class='search' type='search' placeholder='Rechercher dans le Marketplace…' />",
-      "      <label class='chk'><input type='checkbox' class='only' />Installés</label>",
-      "      <button class='close' title='Fermer (Esc)'>×</button>",
+      "      <input class='search' type='search' placeholder='Search Marketplace…' />",
+      "      <label class='chk'><input type='checkbox' class='only' />Installed</label>",
+      "      <button class='close' title='Close (Esc)'>×</button>",
       "    </div>",
       "    <div class='tabs'>",
-      "      <button class='tab active' data-tab='themes'>Thèmes</button>",
+      "      <button class='tab active' data-tab='themes'>Themes</button>",
       "      <button class='tab' data-tab='extensions'>Extensions</button>",
-      "      <button class='tab' data-tab='snippets'>Snippets CSS</button>",
+      "      <button class='tab' data-tab='snippets'>CSS Snippets</button>",
       "      <button class='tab' data-tab='apps'>Apps & Plugins</button>",
       "    </div>",
       "    <div class='grid'></div>",
@@ -146,7 +146,7 @@ Linerify.register({
           info.querySelector(".cdesc").textContent = t.description || "";
           var btn = document.createElement("button");
           btn.className = "act" + (isOn ? " on" : "");
-          btn.textContent = isOn ? "Thème actif ✓" : "Appliquer";
+          btn.textContent = isOn ? "Active ✓" : "Apply";
           btn.addEventListener("click", function () {
             Linerify.setTheme(t.id);
             render();
@@ -170,7 +170,7 @@ Linerify.register({
           info.querySelector(".cdesc").textContent = p.description || "";
           var btn = document.createElement("button");
           btn.className = "act" + (isOn ? " on" : "");
-          btn.textContent = isOn ? "Activé ✓ (Désactiver)" : "Installer / Activer";
+          btn.textContent = isOn ? "Enabled ✓ (Disable)" : "Install / Enable";
           btn.addEventListener("click", function () {
             if (Linerify.isActive(p.id)) Linerify.disable(p.id);
             else Linerify.enable(p.id);
@@ -184,13 +184,13 @@ Linerify.register({
         var customSnips = readJson(LS_CUSTOM_SNIPPETS, []);
         var addBar = document.createElement("div");
         addBar.className = "snip-add";
-        addBar.innerHTML = "<input class='sn-name' placeholder='Nom du snippet' /><input class='sn-css' placeholder='CSS (ex: main { opacity: .95 })' /><button class='tab active sn-btn'>+ Ajouter</button>";
+        addBar.innerHTML = "<input class='sn-name' placeholder='Snippet name' /><input class='sn-css' placeholder='CSS (e.g. main { opacity: .95 })' /><button class='tab active sn-btn'>+ Add</button>";
         addBar.querySelector(".sn-btn").addEventListener("click", function () {
           var nm = addBar.querySelector(".sn-name").value.trim();
           var cs = addBar.querySelector(".sn-css").value.trim();
           if (!nm || !cs) return;
           var id = "custom-" + Date.now();
-          customSnips.unshift({ id: id, name: nm, desc: "Snippet personnalisé", css: cs });
+          customSnips.unshift({ id: id, name: nm, desc: "Custom snippet", css: cs });
           writeJson(LS_CUSTOM_SNIPPETS, customSnips);
           activeSnips.push(id);
           writeJson(LS_SNIPPETS, activeSnips);
@@ -211,7 +211,7 @@ Linerify.register({
           info.querySelector(".cdesc").textContent = s.desc;
           var btn = document.createElement("button");
           btn.className = "act" + (isOn ? " on" : "");
-          btn.textContent = isOn ? "Activé ✓" : "Activer";
+          btn.textContent = isOn ? "Enabled ✓" : "Enable";
           btn.addEventListener("click", function () {
             var cur = readJson(LS_SNIPPETS, []);
             var idx = cur.indexOf(s.id);

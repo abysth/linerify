@@ -45,18 +45,19 @@ Linerify.register({
       modal.innerHTML = [
         "<div style='background:#14141e;color:#f4f4fa;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:20px 24px;width:360px;box-shadow:0 24px 60px rgba(0,0,0,.6)'>",
         "<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:12px'>",
-        "<strong style='font-size:14px'>Raccourcis Linerify</strong>",
+        "<strong style='font-size:14px'>Linerify Shortcuts</strong>",
         "<button id='lk-close' style='border:0;background:transparent;color:#aaa;font-size:18px;cursor:pointer'>×</button></div>",
         "<div style='font-size:12.5px;line-height:1.9;color:#cbd5e1'>",
-        "<div><code>Space</code> / <code>K</code> — Lecture / Pause</div>",
-        "<div><code>J</code> / <code>L</code> — Précédent / Suivant</div>",
-        "<div><code>M</code> — Muet / Son</div>",
-        "<div><code>/</code> — Focus recherche</div>",
+        "<div><code>Space</code> / <code>K</code> — Play / Pause</div>",
+        "<div><code>J</code> / <code>L</code> — Previous / Next</div>",
+        "<div><code>M</code> — Mute / Unmute</div>",
+        "<div><code>/</code> — Focus Search</div>",
         "<div><code>Alt+F</code> — Full App Display</div>",
         "<div><code>Alt+Y</code> — Popup Lyrics</div>",
         "<div><code>Alt+B</code> — Loopy Loop</div>",
         "<div><code>Alt+M</code> — Bookmarks</div>",
-        "<div><code>Ctrl+Alt+L</code> — Panneau Linerify</div>",
+        "<div><code>Alt+Shift+M</code> — Marketplace</div>",
+        "<div><code>Ctrl+Alt+L</code> — Linerify Panel</div>",
         "</div></div>"
       ].join("");
       modal.addEventListener("click", function (e) {

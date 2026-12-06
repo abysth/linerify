@@ -2,6 +2,6 @@
   "id": "shuffle-plus",
   "name": "Shuffle+",
   "kind": "extension",
-  "description": "Lecture aléatoire réelle (Fisher-Yates) sur la liste visible (Alt+S)",
+  "description": "True Fisher-Yates shuffle on visible tracks (Alt+S)",
   "default": false
 }

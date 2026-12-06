@@ -1,5 +1,4 @@
-/* Lucid — verre sombre minimaliste, contraste net et reflets cyan. */
-
+/* Lucid — minimalist dark glass, sharp contrast, cyan reflections. */
 html:root[data-linerify-theme="lucid"] {
   background-color: #06080d;
   --bg-canvas: #06080d;

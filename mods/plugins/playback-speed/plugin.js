@@ -16,7 +16,7 @@ Linerify.register({
       "button{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;border-radius:999px;padding:4px 9px;font-size:11.5px;cursor:pointer}",
       "button.on{background:#a78bfa;color:#110b22;border-color:transparent;font-weight:600}",
       "</style>",
-      "<div class='pill'><span>Vitesse</span></div>"
+      "<div class='pill'><span>Speed</span></div>"
     ].join("");
     document.body.appendChild(host);
 
@@ -42,7 +42,7 @@ Linerify.register({
       if (m.playbackRate !== rate) m.playbackRate = rate;
     }
     var timer = setInterval(applyRate, 150);
-    if (api.addAction) api.addAction({ label: "Vitesse", title: "Playback Speed (Alt+V)", onClick: function () { open = !open; pill.classList.toggle("open", open); } });
+    if (api.addAction) api.addAction({ label: "Speed", title: "Playback Speed (Alt+V)", onClick: function () { open = !open; pill.classList.toggle("open", open); } });
     function onKey(e) {
       if (e.altKey && (e.key === "v" || e.key === "V")) {
         e.preventDefault();

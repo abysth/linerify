@@ -1,104 +1,71 @@
-# API plugin Linerify
+# Plugin API
 
-Un plugin est un fichier `mods/plugins/<id>/plugin.js` chargé dans le renderer
-après le runtime. Il appelle `Linerify.register(...)` au chargement.
+A plugin is a `mods/plugins/<id>/plugin.js` file loaded into the Liner renderer
+after the runtime. It calls `Linerify.register(...)` at load time.
 
-```js
-Linerify.register({
-  id: "mon-plugin",          // identique au dossier / mod.json
-  setup(api) { },
-  teardown(api) { },
-  onSetting(api, key, value) { }
-});
-```
+`setup` is called on activation, `teardown` on deactivation, `onSetting` on
+every plugin setting change.
 
-`setup` est appelé à l'activation, `teardown` à la désactivation, `onSetting`
-quand une option change dans le panneau.
-
-## Métadonnées — mod.json
+## Metadata — mod.json
 
 ```json
 {
-  "id": "mon-plugin",
-  "name": "Mon plugin",
-  "description": "Une ligne affichée dans le panneau",
+  "id": "my-plugin",
+  "name": "My Plugin",
+  "kind": "plugin",
+  "description": "One line shown in the panel",
   "default": false,
   "settings": [
-    { "key": "force", "label": "Effet renforcé", "type": "boolean", "default": true }
+    { "key": "force", "label": "Stronger effect", "type": "boolean", "default": true }
   ]
 }
 ```
 
-`default` active le plugin au premier lancement. Les valeurs de `settings` sont
-persistées dans `localStorage` (`linerify:options`).
+`kind` is `"plugin"` (Apps & Plugins tab in the Marketplace) or `"extension"`
+(Extensions tab). Boolean settings are shown as checkboxes in the Linerify
+panel and persisted in `localStorage` (`linerify:options`).
 
-## Objet `api`
+## Available methods
 
-| Membre | Description |
+| Method | Role |
 | --- | --- |
-| `api.id` | identifiant du plugin |
-| `api.version` | version de Linerify |
-| `api.addStyle(css)` | ajoute un `<style>`, retiré au teardown |
-| `api.on(event, fn)` | écoute un événement, renvoie un désabonnement |
-| `api.onTrack(fn)` | raccourci pour l'événement `track` |
-| `api.waitFor(selector, ms?)` | promesse résolue quand l'élément existe |
-| `api.q(sel)` / `api.qa(sel)` | querySelector / querySelectorAll |
-| `api.track()` | piste courante (MediaSession) |
-| `api.settings.get/set/all` | options du plugin |
-| `api.log(...)` | log préfixé |
+| `api.addStyle(css)` | adds a `<style>`, removed on teardown |
+| `api.on(event, fn)` | listens to an event, returns an unsubscribe function |
+| `api.onTrack(fn)` | shortcut for the `track` event |
+| `api.waitFor(selector, ms?)` | promise resolved when the element exists |
+| `api.q(sel)` / `api.qa(sel)` | `querySelector` / `querySelectorAll` |
+| `api.addAction({label,title,onClick})` | adds a button to the top dock bar |
+| `api.settings.get(k)` / `.set(k,v)` / `.all()` | plugin settings |
+| `api.track()` | current track (`{title, artist, album, art}` or `null`) |
+| `api.log(...)` | prefixed log |
 
-### Événements
+### Events
 
-- `ready` : runtime initialisé, DOM prêt.
-- `track` : `{ title, artist, album, art }` ou `null`. Détecté via
-  `navigator.mediaSession.metadata`, donc indépendant du DOM de Liner.
-- `theme` : id du thème appliqué.
-- `route` : changement de hash.
-- `enabled` : `{ id, value }` quand un plugin est activé/désactivé.
-- `settings` : `{ id, key, value }`.
+- `ready`: runtime initialized, DOM ready.
+- `track`: `{ title, artist, album, art }` or `null`. Detected via
+  `navigator.mediaSession.metadata`, so it is independent of Liner's DOM.
+- `theme`: id of the applied theme.
+- `settings`: `{ id, key, value }` when a plugin setting changes.
+- `enabled`: `{ id, value }` when a plugin is enabled/disabled.
 
-## Exemple complet
+## Good practices
 
-```js
-Linerify.register({
-  id: "cover-tint",
-  name: "Teinte pochette",
+- Do not change the layout (display, size, position): prefer
+  colors, filters, shadows and blur.
+- Prefix your CSS rules to avoid global collisions.
+- Clean everything up in `teardown` (styles via `api.addStyle`, created
+  elements, listeners). Returns of `api.on` and `api.waitFor` are cleaned
+  automatically if you store them on `api._cleanup`.
+- Plugins are concatenated into a single file: avoid global variables
+  (prefix or IIFE) and `import`s.
+- `fetch`, `localStorage` and `document.fonts` availability depend on the
+  host; always provide a fallback.
 
-  setup(api) {
-    api.addStyle(`
-      html { --linerify-backdrop-opacity: .7; }
-      #linerify-backdrop { filter: blur(80px) saturate(1.6); }
-    `);
+## Debugging
 
-    api.onTrack((track) => {
-      document.documentElement.dataset.hasArt = track?.art ? "on" : "off";
-    });
-
-    api.waitFor("main").then((main) => {
-      if (main) main.dataset.plugin = "cover-tint";
-    });
-  },
-
-  teardown() {
-    delete document.documentElement.dataset.hasArt;
-  }
-});
-```
-
-## Bonnes pratiques
-
-- Ne modifie pas la mise en page (display, taille, position) : privilégie
-  couleurs, ombres, rayons, filtres et transitions.
-- Préfixe tes règles CSS pour éviter les collisions globales.
-- Nettoie tout dans `teardown` (styles via `api.addStyle`, éléments créés,
-  écouteurs). Les retours de `api.on` et `api.waitFor` sont nettoyés
-  automatiquement.
-- Les plugins sont concaténés dans un même fichier : évite les variables
-  globales (préfixe ou IIFE) et les `import`.
-- `fetch` d'images distantes : la CSP autorise `connect-src *`, mais le CORS
-  dépend de l'hôte ; prévois toujours un fallback.
-
-## Débogage
-
-Dans Liner : `Ctrl+Shift+I` (DevTools). Le runtime logue `[Linerify] ...` en
-cas d'erreur de plugin. Le panneau `Ctrl+Alt+L` indique les plugins actifs.
+- `node bin/linerify.mjs apply` then click **Reload** in the panel
+  (Ctrl+Alt+L), or relaunch Liner.
+- DevTools: Liner menu → View → Toggle Developer Tools; look for
+  `[Linerify:<id>]` logs.
+- If Liner runs with `--remote-debugging-port=9333`, use
+  `node tools/cdp-check.mjs 9333 out.png` for a headless check + screenshot.

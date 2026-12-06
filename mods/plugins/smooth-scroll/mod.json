@@ -1,0 +1,15 @@
+{
+  "id": "smooth-scroll",
+  "name": "Butter Smooth Scroll",
+  "kind": "plugin",
+  "description": "Smooth scrolling everywhere + refined accent scrollbars",
+  "default": false,
+  "settings": [
+    {
+      "key": "thinBars",
+      "label": "Thin accent scrollbars",
+      "type": "boolean",
+      "default": true
+    }
+  ]
+}

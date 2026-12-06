@@ -2,6 +2,6 @@
   "id": "bookmark",
   "name": "Bookmark",
   "kind": "extension",
-  "description": "Sauvegarde rapide de morceaux et pages favoris (Alt+M)",
+  "description": "Quickly bookmark favorite tracks and pages (Alt+M)",
   "default": false
 }

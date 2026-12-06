@@ -25,7 +25,7 @@ Linerify.register({
       ".del{border:0;background:transparent;color:#aaa;cursor:pointer;font-size:14px}",
       "</style>",
       "<div class='panel'>",
-      "  <div class='head'><strong style='font-size:13px'>Bookmarks</strong><button class='add'>+ Marquer</button></div>",
+      "  <div class='head'><strong style='font-size:13px'>Bookmarks</strong><button class='add'>+ Bookmark</button></div>",
       "  <div class='list'></div>",
       "</div>"
     ].join("");
@@ -45,7 +45,7 @@ Linerify.register({
       var items = load();
       list.innerHTML = "";
       if (!items.length) {
-        list.innerHTML = "<div style='padding:12px;font-size:12px;color:rgba(238,240,250,.5)'>Aucun favori enregistré.</div>";
+        list.innerHTML = "<div style='padding:12px;font-size:12px;color:rgba(238,240,250,.5)'>No bookmarks saved yet.</div>";
         return;
       }
       items.forEach(function (it, idx) {

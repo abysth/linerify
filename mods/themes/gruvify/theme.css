@@ -1,5 +1,4 @@
-/* Gruvify — palette rétro Gruvbox Dark, ambre doré et parchemin chaud. */
-
+/* Gruvify — retro Gruvbox Dark palette, golden amber and warm parchment. */
 html:root[data-linerify-theme="gruvify"] {
   background-color: #1d2021;
   --bg-canvas: #1d2021;

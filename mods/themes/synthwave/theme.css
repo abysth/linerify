@@ -1,5 +1,4 @@
-/* Synthwave — néon magenta/cyan, lueurs contrôlées. */
-
+/* Synthwave — magenta/cyan neon with controlled glows. */
 html:root[data-linerify-theme="synthwave"] {
   background-color: #0a0414;
   --bg-canvas: #0a0414;

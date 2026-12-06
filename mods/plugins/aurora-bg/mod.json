@@ -1,0 +1,15 @@
+{
+  "id": "aurora-bg",
+  "name": "Aurora Background",
+  "kind": "plugin",
+  "description": "Slow-moving aurora light waves drifting behind the interface",
+  "default": false,
+  "settings": [
+    {
+      "key": "dimUI",
+      "label": "Slightly translucent panels",
+      "type": "boolean",
+      "default": true
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-/* Linerify — socle commun, toujours chargé avant le thème. */
+/* Linerify — common base layer, always loaded before the theme. */
 
 :root {
   --linerify-accent: #a78bfa;
@@ -18,7 +18,7 @@
   outline-offset: 2px;
 }
 
-/* Interactions plus douces, sans toucher aux durées internes de l'app. */
+/* Softer interactions, without touching the app's internal durations. */
 button,
 [role="button"],
 a {
@@ -29,7 +29,7 @@ a {
     opacity 0.16s var(--linerify-ease);
 }
 
-/* Fond d'ambiance alimenté par le plugin cover-backdrop. */
+/* Ambient backdrop powered by the cover-backdrop plugin. */
 #linerify-backdrop {
   position: fixed;
   inset: -12%;
@@ -44,7 +44,7 @@ a {
   transition: opacity 0.9s var(--linerify-ease);
 }
 
-/* Le lecteur plein écran a son propre fond : on masque l'ambiance. */
+/* The fullscreen player has its own background: hide the ambient layer there. */
 html:has([class*="z-[70]"][data-theme="dark"]) #linerify-backdrop {
   opacity: 0 !important;
 }
@@ -78,7 +78,7 @@ html.linerify-backdrop [class*="h-[66px]"] {
   background-color: color-mix(in oklab, var(--bg-primary, #0a0a0a) 58%, transparent) !important;
 }
 
-/* Réduction du bruit visuel: masque les barres de défilement résiduelles. */
+/* Visual noise reduction: mask leftover scrollbars. */
 html.linerify-quiet-scroll * {
   scrollbar-width: none;
 }

@@ -1,6 +1,6 @@
 {
   "id": "grain",
-  "name": "Grain",
-  "description": "Texture argentique discrète sur l'interface",
+  "name": "Film Grain",
+  "description": "Subtle analog film grain texture overlay",
   "default": false
 }

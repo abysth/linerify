@@ -1,0 +1,15 @@
+{
+  "id": "tilt-cards",
+  "name": "3D Tilt Cards",
+  "kind": "plugin",
+  "description": "Album cards gently tilt in 3D as the cursor moves over them",
+  "default": false,
+  "settings": [
+    {
+      "key": "lift",
+      "label": "Lift card on hover",
+      "type": "boolean",
+      "default": true
+    }
+  ]
+}

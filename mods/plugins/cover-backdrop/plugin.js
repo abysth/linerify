@@ -1,7 +1,7 @@
 Linerify.register({
   id: "cover-backdrop",
-  name: "Fond pochette",
-  description: "La pochette du morceau, floutée en arrière-plan",
+  name: "Cover Backdrop",
+  description: "Blurred album artwork behind the interface",
 
   setup: function (api) {
     var layer = document.getElementById("linerify-backdrop");

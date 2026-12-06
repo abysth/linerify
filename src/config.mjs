@@ -38,7 +38,7 @@ export function listMods(type) {
     try {
       meta = JSON.parse(fs.readFileSync(metaFile, "utf8"));
     } catch (error) {
-      throw new Error(`Métadonnées invalides: ${metaFile} (${error.message})`);
+      throw new Error(`Invalid metadata: ${metaFile} (${error.message})`);
     }
     entries.push({
       id: meta.id || name.name,
@@ -53,7 +53,7 @@ export function listMods(type) {
       meta,
     });
   }
-  return entries.sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  return entries.sort((a, b) => a.name.localeCompare(b.name, "en"));
 }
 
 export function defaultEnabled(plugins) {

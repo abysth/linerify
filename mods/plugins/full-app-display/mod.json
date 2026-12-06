@@ -2,9 +2,14 @@
   "id": "full-app-display",
   "name": "Full App Display",
   "kind": "extension",
-  "description": "Mode plein écran immersif pour le morceau en cours (Alt+F)",
+  "description": "Immersive split-screen player with synced lyrics & settings menu (Alt+F)",
   "default": false,
   "settings": [
-    { "key": "blurBackdrop", "label": "Fond pochette flouté", "type": "boolean", "default": true }
+    {
+      "key": "blurBackdrop",
+      "label": "Blurred cover backdrop",
+      "type": "boolean",
+      "default": true
+    }
   ]
 }

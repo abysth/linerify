@@ -1,4 +1,4 @@
-/* Midnight — noir OLED pur (#000000) et accent émeraude #1ed760. */
+/* Midnight — pure OLED black (#000000) with emerald accent #1ed760. */
 html:root[data-linerify-theme="midnight"] {
   background-color: #000000;
   --bg-canvas: #000000;

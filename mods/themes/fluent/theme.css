@@ -1,5 +1,4 @@
-/* Fluent — Windows 11 Mica / Acrylic, bordures 1px nettes, bleu système. */
-
+/* Fluent — Windows 11 Mica/Acrylic, crisp 1px borders, system blue. */
 html:root[data-linerify-theme="fluent"] {
   background-color: #1c1c1e;
   --bg-canvas: #1a1a1c;

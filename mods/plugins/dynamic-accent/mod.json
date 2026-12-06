@@ -1,12 +1,12 @@
 {
   "id": "dynamic-accent",
-  "name": "Accent dynamique",
-  "description": "Couleur d'accent extraite de la pochette",
+  "name": "Dynamic Accent",
+  "description": "Accent color extracted from the current album cover",
   "default": false,
   "settings": [
     {
       "key": "brand",
-      "label": "Recolorer aussi le bouton principal",
+      "label": "Apply to primary buttons",
       "type": "boolean",
       "default": false
     }

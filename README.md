@@ -1,18 +1,18 @@
 # Linerify
 
-Thèmes et plugins pour **Liner**, sur le modèle de Spicetify pour Spotify.
+Themes, extensions and plugins for **Liner**, modeled after Spicetify for Spotify.
 
-Linerify n'altère pas `app.asar` : il construit un bundle de rendu à partir du
-`dist` officiel, y injecte un socle CSS + un runtime JS, puis le déclare comme
-bundle actif. `linerify restore` remet l'état d'origine.
+Linerify never touches `app.asar`: it builds a renderer bundle from the official
+`dist`, injects a CSS base + JS runtime into it, then registers it as the active
+bundle. `linerify restore` brings back the original state.
 
-## Ce que ça donne
+## What you get
 
-- **16 thèmes** (inspirés de Spicetify Marketplace) : **Aurora**, **Noir**, **Synthwave**, **Comfy**, **Fluent**, **Catppuccin Mocha**, **Bloom**, **Lucid**, **Gruvify**, **StarryNight**, **Dribbblish**, **Tokyo Night**, **Dracula**, **Nord**, **Midnight**, **One Dark**.
-- **6 plugins** : **Linerify Marketplace** (`Alt+Shift+M` — store 4 onglets Thèmes / Extensions / Snippets CSS / Apps), **Fond pochette** (`cover-backdrop`), **Fond personnalisé** (`custom-background` — image locale, URL ou presets + flou/opacité), **Accent dynamique** (`dynamic-accent`), **Grain** (`grain`), **CSS Snippets** (`css-snippets`).
-- **10 extensions** (inspirées de Spicetify) : **Full App Display** (`Alt+F`), **Keyboard Shortcuts** (`Space`, `J`/`K`/`L`, `M`, `/`, `?`), **Popup Lyrics** (`Alt+Y`), **Loopy Loop** (`Alt+B`), **Shuffle+** (`Alt+S`), **Bookmark** (`Alt+M`), **Now Playing HUD**, **Playback Speed** (`Alt+V`), **Sleep Timer** (`Alt+T`), **Audio Visualizer**.
-- Panneau façon Marketplace & **Studio** dans l'app : `Ctrl+Alt+L` (recherche, filtres, image de fond, couleur d'accent, arrondis, police, CSS personnalisé en direct).
-- Changement de thème/plugins à chaud, sans redémarrer l'app (le panneau écrit dans le build ; « Recharger » recharge le renderer).
+- **16 themes** (inspired by the Spicetify Marketplace): **Aurora**, **Noir**, **Synthwave**, **Comfy**, **Fluent**, **Catppuccin Mocha**, **Bloom**, **Lucid**, **Gruvify**, **StarryNight**, **Dribbblish**, **Tokyo Night**, **Dracula**, **Nord**, **Midnight**, **One Dark**.
+- **13 plugins**: **Linerify Marketplace** (`Alt+Shift+M` — 4-tab store: Themes / Extensions / CSS Snippets / Apps & Plugins), **Cover Backdrop** (`cover-backdrop`), **Custom Background** (`custom-background` — local image, URL or presets + blur/opacity/vignette), **Dynamic Accent** (`dynamic-accent`), **Grain** (`grain`), **CSS Snippets** (`css-snippets`), **Neon Glow** (`glow-neon`), **Glassmorphism** (`glassmorphism`), **Aurora Background** (`aurora-bg`), **Floating Particles** (`particles`), **3D Tilt Cards** (`tilt-cards`), **Butter Smooth Scroll** (`smooth-scroll`), **Night Light** (`night-light`, `Alt+N`).
+- **10 extensions** (inspired by Spicetify): **Full App Display** (`Alt+F` — Apple Music-style layout, synced lyrics + a **Lyrics Settings menu**), **Keyboard Shortcuts** (`Space`, `J`/`K`/`L`, `M`, `/`, `?`), **Popup Lyrics** (`Alt+Y`), **Loopy Loop** (`Alt+B`), **Shuffle+** (`Alt+S`), **Bookmark** (`Alt+M`), **Now Playing HUD**, **Playback Speed** (`Alt+V`), **Sleep Timer** (`Alt+T`), **Audio Visualizer**.
+- Marketplace-style panel & **Studio** tab inside the app: `Ctrl+Alt+L` (search, filters, background image, accent color, corner radius, font, live custom CSS).
+- Hot-swappable themes/plugins without restarting the app (the panel writes to the build; "Reload" refreshes the renderer).
 
 ## Installation
 
@@ -22,51 +22,51 @@ npm install
 node bin/linerify.mjs apply
 ```
 
-Puis ferme et relance Liner.
+Then close and relaunch Liner.
 
-Optionnel : `npm link` pour utiliser `linerify` partout.
+Optional: `npm link` to use `linerify` from anywhere.
 
-## Commandes
+## Commands
 
-| Commande | Effet |
+| Command | Effect |
 | --- | --- |
-| `linerify status` | état (version, moteur actif, thème, plugins, dérive) |
-| `linerify list` | thèmes et plugins disponibles |
-| `linerify apply` | (re)génère le bundle et l'active |
-| `linerify theme <id>` | change de thème + apply |
-| `linerify enable <id...>` / `disable <id...>` | active/désactive des plugins + apply |
-| `linerify new-theme <nom>` | squelette de thème |
-| `linerify new-plugin <nom>` | squelette de plugin |
-| `linerify restore` | revient au rendu d'origine |
+| `linerify status` | state (version, active engine, theme, plugins, drift) |
+| `linerify list` | available themes and plugins |
+| `linerify apply` | (re)builds the bundle and activates it |
+| `linerify theme <id>` | switch theme + apply |
+| `linerify enable <id...>` / `disable <id...>` | enable/disable plugins + apply |
+| `linerify new-theme <name>` | theme skeleton |
+| `linerify new-plugin <name>` | plugin skeleton |
+| `linerify restore` | back to the original renderer |
 | `linerify doctor` | diagnostics |
-| `linerify open themes` | ouvre le dossier des thèmes |
+| `linerify open themes` | open the themes folder |
 
-## Comment ça marche
+## How it works
 
-1. Lecture du `dist` du renderer actif (bundle officiel s'il existe, sinon
-   extraction de `dist/` depuis `app.asar`).
-2. Copie dans `%APPDATA%\@liner\client\bundles\linerify-bundle\dist`.
-3. Génération de `dist/linerify/` : `base.css`, `themes/*.css`, `bundle.js`
-   (runtime + plugins concaténés).
-4. Injection dans `index.html` de deux liens CSS et d'un script `defer`.
-5. Écriture de `active_bundle.json` (sauvegarde de l'original dans
+1. Reads the active renderer's `dist` (official bundle if present, otherwise
+   `dist/` extracted from `app.asar`).
+2. Copies it to `%APPDATA%\@liner\client\bundles\linerify-bundle\dist`.
+3. Generates `dist/linerify/`: `base.css`, `themes/*.css`, `bundle.js`
+   (runtime + concatenated plugins).
+4. Injects two CSS links and one `defer` script into `index.html`.
+5. Writes `active_bundle.json` (original saved in
    `%APPDATA%\linerify\state-backup.json`).
 
-Le renderer est chargé en `file://`, la CSP autorise les fichiers du même
-dossier : aucun contournement de sécurité n'est nécessaire.
+The renderer loads over `file://`, and the CSP allows same-folder files: no
+security bypass needed.
 
-### Mises à jour de Liner
+### Liner updates
 
-Le bundle Linerify est épinglé (`999.0.0`) pour ne pas être écrasé par les
-bundles officiels. Après une mise à jour de l'app, `linerify status` signale une
-dérive : relance `linerify apply` pour repartir du nouveau `dist`.
+The Linerify bundle is pinned (`999.0.0`) so official bundles never overwrite
+it. After an app update, `linerify status` reports a drift: run
+`linerify apply` again to rebuild from the new `dist`.
 
-## Créer un thème
+## Create a theme
 
-`linerify new-theme "Mon thème"` crée `mods/themes/mon-theme/`.
+`linerify new-theme "My theme"` creates `mods/themes/my-theme/`.
 
 ```css
-html:root[data-linerify-theme="mon-theme"] {
+html:root[data-linerify-theme="my-theme"] {
   --bg-canvas: #0b0b12;
   --bg-primary: #101019;
   --text-primary: #f5f5ff;
@@ -75,27 +75,27 @@ html:root[data-linerify-theme="mon-theme"] {
 }
 ```
 
-Toutes les règles doivent être préfixées par
-`html:root[data-linerify-theme="<id>"]` pour rester cantonnées au thème.
-Tokens utiles : `--bg-canvas`, `--bg-primary`, `--bg-surface`, `--bg-elevated`,
+Every rule must be prefixed with
+`html:root[data-linerify-theme="<id>"]` to stay scoped to the theme.
+Useful tokens: `--bg-canvas`, `--bg-primary`, `--bg-surface`, `--bg-elevated`,
 `--bg-panel`, `--bg-glass`, `--border-primary`, `--text-primary`,
 `--text-secondary`, `--text-tertiary`, `--accent-brand`, `--accent-brand-text`,
 `--accent-primary`, `--fill`, `--fill-hover`.
 
-Sélecteurs structurants : `.app-shell-enter`, `main`, `aside`,
-`[class*="h-[66px]"]` (barre de lecture), `[class*="rounded-panel"]`,
+Structural selectors: `.app-shell-enter`, `main`, `aside`,
+`[class*="h-[66px]"]` (player bar), `[class*="rounded-panel"]`,
 `[role="dialog"]`, `[role="menu"]`.
 
-Puis `linerify apply` (ou sélection dans le panneau).
+Then `linerify apply` (or pick the theme in the panel).
 
-## Créer un plugin
+## Create a plugin
 
-`linerify new-plugin "Mon plugin"` crée `mods/plugins/mon-plugin/`.
-Voir [docs/PLUGIN_API.md](docs/PLUGIN_API.md).
+`linerify new-plugin "My plugin"` creates `mods/plugins/my-plugin/`.
+See [docs/PLUGIN_API.md](docs/PLUGIN_API.md).
 
 ```js
 Linerify.register({
-  id: "mon-plugin",
+  id: "my-plugin",
   setup(api) {
     api.addStyle(`main { outline: 1px solid red }`);
     api.onTrack((track) => api.log(track?.title));
@@ -104,31 +104,38 @@ Linerify.register({
 });
 ```
 
-Activation : `linerify enable mon-plugin` ou panneau.
+Enable it with `linerify enable my-plugin` or from the panel.
 
-## Sécurité et retour arrière
+## Lyrics Settings
 
-- Aucune modification de `app.asar` ni du dossier d'installation.
-- Sauvegarde automatique du `active_bundle.json` d'origine au premier `apply`.
-- `linerify restore` supprime le bundle Linerify et restaure l'état sauvegardé.
-- En cas de renderer cassé : `restore` puis relance Liner.
+The Full App Display (`Alt+F`) has a **gear button** next to Close. It opens a
+menu that customizes the lyrics view: font size, line spacing, alignment
+(left/center), bold, active-line glow, blur on inactive lines and font family.
+Settings persist in `localStorage` (`linerify:lyrics`) and are shared with the
+Popup Lyrics window.
+
+## Safety & rollback
+
+- `app.asar` and the install folder are never modified.
+- The original `active_bundle.json` is automatically backed up on first `apply`.
+- `linerify restore` removes the Linerify bundle and restores the saved state.
+- If the renderer breaks: `restore`, then relaunch Liner.
 
 ## Structure
 
 ```
 linerify/
   bin/linerify.mjs        CLI
-  src/                    détection, build, injection, commandes
-  runtime/linerify.js     runtime injecté (API, panneau, événements)
-  runtime/base.css        socle commun
+  src/                    detection, build, injection, commands
+  runtime/linerify.js     injected runtime (API, panel, events)
+  runtime/base.css        common base layer
   mods/themes/<id>/       theme.json + theme.css
   mods/plugins/<id>/      mod.json + plugin.js
-  tools/cdp-check.mjs     vérification via Chrome DevTools Protocol
+  tools/cdp-check.mjs     checks through the Chrome DevTools Protocol
 ```
 
-## Limites
+## Limits
 
-- Windows uniquement pour l'instant (chemins Electron/Liner).
-- Le panneau est propre à Linerify, il ne s'intègre pas au menu Réglages.
-- Les plugins dépendent du DOM de Liner : une grosse refonte de l'UI peut
-  casser des sélecteurs.
+- Windows only for now (Electron/Liner paths).
+- The panel is Linerify-specific; it does not integrate into Liner's Settings.
+- Plugins depend on Liner's DOM: a big UI redesign may break selectors.

@@ -1,5 +1,4 @@
-/* Noir — monochrome, angles nets, hiérarchie typographique. */
-
+/* Noir — monochrome, sharp corners, typographic hierarchy. */
 html:root[data-linerify-theme="noir"] {
   background-color: #050505;
   --bg-canvas: #050505;

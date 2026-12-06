@@ -2,6 +2,6 @@
   "id": "visualizer",
   "name": "Audio Visualizer",
   "kind": "extension",
-  "description": "Spectre audio animé en bas de l'écran (Custom App / Overlay)",
+  "description": "Real-time audio frequency spectrum bars above player bar",
   "default": false
 }

@@ -2,6 +2,6 @@
   "id": "playback-speed",
   "name": "Playback Speed",
   "kind": "extension",
-  "description": "Contrôle de la vitesse de lecture (0.5x à 2.0x) et du pitch (Alt+V)",
+  "description": "Control playback speed (0.75x to 2.0x) (Alt+V)",
   "default": false
 }
