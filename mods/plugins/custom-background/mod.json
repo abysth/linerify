@@ -1,0 +1,10 @@
+{
+  "id": "custom-background",
+  "name": "Fond personnalisé",
+  "kind": "plugin",
+  "description": "Image de fond personnalisée (fichier local, URL, presets), flou, opacité et transparence",
+  "default": false,
+  "settings": [
+    { "key": "vignette", "label": "Vignette sombre sur les bords", "type": "boolean", "default": true }
+  ]
+}

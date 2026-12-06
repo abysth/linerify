@@ -10,7 +10,8 @@
   var LS = {
     enabled: "linerify:enabled",
     theme: "linerify:theme",
-    options: "linerify:options"
+    options: "linerify:options",
+    studio: "linerify:studio"
   };
 
   var registry = new Map();
@@ -250,6 +251,42 @@
     emit("theme", theme);
   }
 
+  function applyStudio(patch) {
+    var st = read(LS.studio, {});
+    if (patch) {
+      st = Object.assign({}, st, patch);
+      write(LS.studio, st);
+    }
+    var style = document.getElementById("linerify-studio-css");
+    if (!style) {
+      style = document.createElement("style");
+      style.id = "linerify-studio-css";
+      document.head.appendChild(style);
+    }
+    var rules = [];
+    if (st.accent) {
+      rules.push(
+        "html:root { --linerify-accent: " + st.accent + " !important; " +
+        "--linerify-accent-soft: color-mix(in oklab, " + st.accent + " 30%, transparent) !important; " +
+        "--accent-brand: " + st.accent + " !important; " +
+        "--accent-brand-text: " + st.accent + " !important; }"
+      );
+    }
+    if (typeof st.radius === "number") {
+      rules.push(
+        "main, [class*='h-[66px]'], [class*='rounded-panel'] { border-radius: " + st.radius + "px !important; }"
+      );
+    }
+    if (st.font) {
+      rules.push("body, button, input { font-family: " + st.font + " !important; }");
+    }
+    if (st.css) {
+      rules.push(st.css);
+    }
+    style.textContent = rules.join("\n");
+    return st;
+  }
+
   function boot() {
     if (ready) return;
     ready = true;
@@ -260,6 +297,7 @@
       if (set.has(def.id)) activate(def);
     });
     applyTheme();
+    applyStudio();
     watchMediaSession();
     window.addEventListener("hashchange", function () {
       emit("route", location.hash);
@@ -369,7 +407,18 @@
     ".theme-card:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18)}",
     ".theme-card.active{border-color:var(--accent,#a78bfa);background:rgba(167,139,250,.14)}",
     ".theme-card .tname{font-size:12px;font-weight:600}",
-    ".theme-card .tdesc{font-size:10px;color:rgba(236,236,244,.48);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}"
+    ".theme-card .tdesc{font-size:10px;color:rgba(236,236,244,.48);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}",
+    ".studio-box{display:none;flex-direction:column;gap:10px;padding:4px 4px 8px}",
+    ".studio-row{display:flex;align-items:center;justify-content:space-between;gap:8px}",
+    ".studio-lbl{font-size:11.5px;color:rgba(236,236,244,.82);font-weight:500}",
+    ".studio-val{font-size:11px;color:rgba(236,236,244,.48);min-width:34px;text-align:right}",
+    "input[type=range]{flex:1;accent-color:var(--accent,#a78bfa);cursor:pointer}",
+    "input[type=color]{width:32px;height:24px;border:1px solid rgba(255,255,255,.15);border-radius:6px;background:transparent;cursor:pointer;padding:0}",
+    ".s-inp{flex:1;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:inherit;border-radius:8px;padding:6px 8px;font-size:11.5px;outline:none}",
+    ".s-btn{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:inherit;border-radius:8px;padding:5px 9px;font-size:11px;cursor:pointer}",
+    ".s-btn:hover{background:rgba(255,255,255,.14)}",
+    ".s-chips{display:flex;flex-wrap:wrap;gap:5px}",
+    ".s-area{width:100%;min-height:74px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;border-radius:8px;padding:7px 8px;font-family:monospace;font-size:11px;resize:vertical;outline:none}"
   ].join("");
 
   function buildPanel() {
@@ -421,7 +470,8 @@
       { id: "all", label: "Tout" },
       { id: "themes", label: "Thèmes" },
       { id: "extensions", label: "Extensions" },
-      { id: "plugins", label: "Plugins" }
+      { id: "plugins", label: "Plugins" },
+      { id: "studio", label: "Studio" }
     ];
     var tabBtns = new Map();
     tabDefs.forEach(function (t) {
@@ -556,7 +606,262 @@
     var extSection = extList.length ? buildModSection("Extensions", extList) : null;
     var plugSection = plugList.length ? buildModSection("Plugins", plugList) : null;
 
+    var studioSection = document.createElement("div");
+    studioSection.className = "studio-box";
+
+    function ensureCustomBgOn() {
+      if (!enabledSet().has("custom-background")) {
+        setEnabled("custom-background", true);
+        modItems.forEach(function (it) {
+          if (it.meta.id === "custom-background") {
+            var r = it.el.querySelector(".row");
+            if (r) r.classList.add("on");
+          }
+        });
+      }
+    }
+
+    function updateBg(patch) {
+      ensureCustomBgOn();
+      if (window.__LINERIFY_CUSTOM_BG__) {
+        return window.__LINERIFY_CUSTOM_BG__.set(patch);
+      }
+      var cur = read("linerify:custom-bg", {});
+      var next = Object.assign({}, cur, patch);
+      write("linerify:custom-bg", next);
+      return next;
+    }
+
+    var bgGrp = document.createElement("div");
+    bgGrp.className = "group";
+    bgGrp.textContent = "Image & Fond d'écran";
+    studioSection.appendChild(bgGrp);
+
+    var presetChips = document.createElement("div");
+    presetChips.className = "s-chips";
+    [
+      { id: "nebula", label: "Nébuleuse" },
+      { id: "tokyo", label: "Tokyo" },
+      { id: "aurora", label: "Aurore" },
+      { id: "sunset", label: "Sunset" },
+      { id: "emerald", label: "Émeraude" }
+    ].forEach(function (p) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "s-btn";
+      b.textContent = p.label;
+      b.addEventListener("click", function () {
+        updateBg({ mode: "preset", preset: p.id });
+      });
+      presetChips.appendChild(b);
+    });
+    studioSection.appendChild(presetChips);
+
+    var urlRow = document.createElement("div");
+    urlRow.className = "studio-row";
+    var urlInp = document.createElement("input");
+    urlInp.className = "s-inp";
+    urlInp.type = "url";
+    urlInp.placeholder = "URL d'image (https://...)";
+    urlInp.value = read("linerify:custom-bg", {}).url || "";
+    var urlBtn = document.createElement("button");
+    urlBtn.type = "button";
+    urlBtn.className = "s-btn";
+    urlBtn.textContent = "OK";
+    urlBtn.addEventListener("click", function () {
+      if (urlInp.value.trim()) updateBg({ mode: "url", url: urlInp.value.trim() });
+    });
+    urlRow.append(urlInp, urlBtn);
+    studioSection.appendChild(urlRow);
+
+    var fileRow = document.createElement("div");
+    fileRow.className = "studio-row";
+    var fileInp = document.createElement("input");
+    fileInp.type = "file";
+    fileInp.accept = "image/*";
+    fileInp.style.display = "none";
+    var fileBtn = document.createElement("button");
+    fileBtn.type = "button";
+    fileBtn.className = "s-btn";
+    fileBtn.textContent = "Importer une image locale…";
+    fileBtn.addEventListener("click", function () { fileInp.click(); });
+    fileInp.addEventListener("change", function () {
+      var f = fileInp.files && fileInp.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var max = 1600;
+          var scale = Math.min(1, max / Math.max(img.width, img.height));
+          var c = document.createElement("canvas");
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          var dataUrl = c.toDataURL("image/jpeg", 0.85);
+          updateBg({ mode: "upload", dataUrl: dataUrl });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(f);
+    });
+    var bgOffBtn = document.createElement("button");
+    bgOffBtn.type = "button";
+    bgOffBtn.className = "s-btn";
+    bgOffBtn.textContent = "Désactiver";
+    bgOffBtn.addEventListener("click", function () {
+      setEnabled("custom-background", false);
+    });
+    fileRow.append(fileBtn, fileInp, bgOffBtn);
+    studioSection.appendChild(fileRow);
+
+    function makeSlider(labelText, key, min, max, step, defVal, fmt) {
+      var row = document.createElement("div");
+      row.className = "studio-row";
+      var lbl = document.createElement("span");
+      lbl.className = "studio-lbl";
+      lbl.textContent = labelText;
+      var rng = document.createElement("input");
+      rng.type = "range";
+      rng.min = String(min);
+      rng.max = String(max);
+      rng.step = String(step);
+      var cur = read("linerify:custom-bg", {})[key];
+      rng.value = String(cur === undefined ? defVal : cur);
+      var val = document.createElement("span");
+      val.className = "studio-val";
+      val.textContent = fmt(Number(rng.value));
+      rng.addEventListener("input", function () {
+        var num = Number(rng.value);
+        val.textContent = fmt(num);
+        var patch = {};
+        patch[key] = num;
+        updateBg(patch);
+      });
+      row.append(lbl, rng, val);
+      studioSection.appendChild(row);
+    }
+
+    makeSlider("Opacité fond", "opacity", 0.1, 1, 0.05, 0.55, function (v) { return Math.round(v * 100) + "%"; });
+    makeSlider("Flou fond", "blur", 0, 50, 1, 14, function (v) { return v + "px"; });
+    makeSlider("Luminosité", "brightness", 0.25, 1.3, 0.05, 0.72, function (v) { return Math.round(v * 100) + "%"; });
+    makeSlider("Opacité UI", "glassAlpha", 0.25, 0.95, 0.05, 0.68, function (v) { return Math.round(v * 100) + "%"; });
+
+    var styleGrp = document.createElement("div");
+    styleGrp.className = "group";
+    styleGrp.textContent = "Style & Couleurs";
+    studioSection.appendChild(styleGrp);
+
+    var studioState = read(LS.studio, {});
+
+    var accRow = document.createElement("div");
+    accRow.className = "studio-row";
+    var accLbl = document.createElement("span");
+    accLbl.className = "studio-lbl";
+    accLbl.textContent = "Couleur d'accent";
+    var accInp = document.createElement("input");
+    accInp.type = "color";
+    accInp.value = studioState.accent || "#a78bfa";
+    accInp.addEventListener("input", function () {
+      applyStudio({ accent: accInp.value });
+    });
+    var accRst = document.createElement("button");
+    accRst.type = "button";
+    accRst.className = "s-btn";
+    accRst.textContent = "Reset";
+    accRst.addEventListener("click", function () {
+      applyStudio({ accent: "" });
+    });
+    accRow.append(accLbl, accInp, accRst);
+    studioSection.appendChild(accRow);
+
+    var radRow = document.createElement("div");
+    radRow.className = "studio-row";
+    var radLbl = document.createElement("span");
+    radLbl.className = "studio-lbl";
+    radLbl.textContent = "Arrondi UI";
+    var radRng = document.createElement("input");
+    radRng.type = "range";
+    radRng.min = "0";
+    radRng.max = "24";
+    radRng.step = "1";
+    radRng.value = String(typeof studioState.radius === "number" ? studioState.radius : 16);
+    var radVal = document.createElement("span");
+    radVal.className = "studio-val";
+    radVal.textContent = radRng.value + "px";
+    radRng.addEventListener("input", function () {
+      var n = Number(radRng.value);
+      radVal.textContent = n + "px";
+      applyStudio({ radius: n });
+    });
+    radRow.append(radLbl, radRng, radVal);
+    studioSection.appendChild(radRow);
+
+    var fontRow = document.createElement("div");
+    fontRow.className = "studio-row";
+    var fontLbl = document.createElement("span");
+    fontLbl.className = "studio-lbl";
+    fontLbl.textContent = "Police";
+    var fontSel = document.createElement("select");
+    fontSel.style.width = "160px";
+    [
+      { v: "", l: "Par défaut" },
+      { v: "'Inter', sans-serif", l: "Inter" },
+      { v: "system-ui, sans-serif", l: "System UI" },
+      { v: "'JetBrains Mono', monospace", l: "JetBrains Mono" },
+      { v: "Georgia, serif", l: "Georgia (Serif)" }
+    ].forEach(function (f) {
+      var o = document.createElement("option");
+      o.value = f.v;
+      o.textContent = f.l;
+      fontSel.appendChild(o);
+    });
+    fontSel.value = studioState.font || "";
+    fontSel.addEventListener("change", function () {
+      applyStudio({ font: fontSel.value });
+    });
+    fontRow.append(fontLbl, fontSel);
+    studioSection.appendChild(fontRow);
+
+    var cssGrp = document.createElement("div");
+    cssGrp.className = "group";
+    cssGrp.textContent = "CSS personnalisé (Live)";
+    studioSection.appendChild(cssGrp);
+
+    var cssArea = document.createElement("textarea");
+    cssArea.className = "s-area";
+    cssArea.placeholder = "/* Ex: main { border-color: #ff6fae !important; } */";
+    cssArea.value = studioState.css || "";
+    cssArea.addEventListener("input", function () {
+      applyStudio({ css: cssArea.value });
+    });
+    studioSection.appendChild(cssArea);
+
+    var rstAll = document.createElement("button");
+    rstAll.type = "button";
+    rstAll.className = "s-btn";
+    rstAll.textContent = "Réinitialiser tout le Studio";
+    rstAll.addEventListener("click", function () {
+      write(LS.studio, {});
+      applyStudio({});
+      cssArea.value = "";
+      fontSel.value = "";
+      if (window.__LINERIFY_CUSTOM_BG__) window.__LINERIFY_CUSTOM_BG__.reset();
+    });
+    studioSection.appendChild(rstAll);
+
+    body.appendChild(studioSection);
+
     function renderFilter() {
+      var isStudio = currentTab === "studio";
+      search.style.display = isStudio ? "none" : "";
+      studioSection.style.display = isStudio ? "flex" : "none";
+      if (isStudio) {
+        themeSection.style.display = "none";
+        if (extSection) extSection.style.display = "none";
+        if (plugSection) plugSection.style.display = "none";
+        return;
+      }
       var q = (search.value || "").trim().toLowerCase();
       var showThemes = currentTab === "all" || currentTab === "themes";
       var themeHits = 0;
