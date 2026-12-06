@@ -29,6 +29,7 @@ Linerify.register({
       api.log("Shuffle+ lancé sur", clickable.length, "pistes.");
     }
 
+    if (api.addAction) api.addAction({ label: "Shuffle+", title: "Shuffle+ (Alt+S)", onClick: shufflePlay });
     function onKey(e) {
       if (e.altKey && (e.key === "s" || e.key === "S")) {
         e.preventDefault();

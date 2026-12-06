@@ -86,12 +86,16 @@ Linerify.register({
       render();
     });
 
+    function toggleBm() {
+      open = !open;
+      panel.classList.toggle("open", open);
+      if (open) render();
+    }
+    if (api.addAction) api.addAction({ label: "Bookmarks", title: "Bookmarks (Alt+M)", onClick: toggleBm });
     function onKey(e) {
       if (e.altKey && (e.key === "m" || e.key === "M")) {
         e.preventDefault();
-        open = !open;
-        panel.classList.toggle("open", open);
-        if (open) render();
+        toggleBm();
       }
     }
     window.addEventListener("keydown", onKey, true);

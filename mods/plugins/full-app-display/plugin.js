@@ -24,10 +24,7 @@ Linerify.register({
       ".cbtn{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:10px 18px;font-size:13px;font-weight:600;cursor:pointer;backdrop-filter:blur(12px)}",
       ".cbtn:hover{background:rgba(255,255,255,.18)}",
       ".close{position:absolute;top:24px;right:24px;z-index:2;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:8px 14px;font-size:12px;cursor:pointer}",
-      ".trigger{position:fixed;right:44px;bottom:19px;z-index:2147482400;border:1px solid rgba(255,255,255,.14);background:rgba(16,16,24,.72);color:#ececf4;border-radius:999px;padding:4px 10px;font-size:11px;cursor:pointer;backdrop-filter:blur(12px);opacity:.45;transition:opacity .18s}",
-      ".trigger:hover{opacity:1}",
       "</style>",
-      "<button class='trigger' title='Full App Display (Alt+F)'>FAD</button>",
       "<div class='fad' role='dialog' aria-label='Full App Display'>",
       "  <div class='bg'></div><div class='vignette'></div>",
       "  <button class='close'>Fermer (Esc)</button>",
@@ -95,7 +92,7 @@ Linerify.register({
       return false;
     }
 
-    shadow.querySelector(".trigger").addEventListener("click", function () { setOpen(true); });
+    if (api.addAction) api.addAction({ label: "Full App", title: "Full App Display (Alt+F)", onClick: function () { setOpen(); } });
     shadow.querySelector(".close").addEventListener("click", function () { setOpen(false); });
     shadow.querySelector("[data-act='play']").addEventListener("click", function () {
       if (!clickMediaBtn(["pause", "play", "lecture", "lire"])) {

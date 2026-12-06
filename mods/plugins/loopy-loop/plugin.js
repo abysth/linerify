@@ -74,6 +74,7 @@ Linerify.register({
       if (m && m.currentTime >= endB) m.currentTime = startA;
     }, 150);
 
+    if (api.addAction) api.addAction({ label: "Loopy", title: "Loopy Loop A-B (Alt+B)", onClick: function () { open = !open; pill.classList.toggle("open", open); } });
     function onKey(e) {
       if (e.altKey && (e.key === "b" || e.key === "B")) {
         e.preventDefault();

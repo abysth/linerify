@@ -136,6 +136,7 @@ Linerify.register({
       if (visible) loadTrack(api.track());
     }
 
+    if (api.addAction) api.addAction({ label: "Lyrics", title: "Popup Lyrics (Alt+Y)", onClick: function () { toggle(); } });
     shadow.querySelector(".x").addEventListener("click", function () { toggle(false); });
     function onKey(e) {
       if (e.altKey && (e.key === "y" || e.key === "Y")) {

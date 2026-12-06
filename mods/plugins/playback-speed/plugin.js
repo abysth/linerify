@@ -40,6 +40,7 @@ Linerify.register({
       if (m && m.playbackRate !== rate) m.playbackRate = rate;
     }
     var timer = setInterval(applyRate, 600);
+    if (api.addAction) api.addAction({ label: "Vitesse", title: "Playback Speed (Alt+V)", onClick: function () { open = !open; pill.classList.toggle("open", open); } });
     function onKey(e) {
       if (e.altKey && (e.key === "v" || e.key === "V")) {
         e.preventDefault();

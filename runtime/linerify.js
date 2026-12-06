@@ -19,6 +19,8 @@
   var listeners = new Map();
   var lastTrackKey = "";
   var ready = false;
+  var dockHost = null;
+  var dockActions = [];
 
   function read(key, fallback) {
     try {
@@ -148,6 +150,9 @@
       },
       get usesAppFont() {
         return true;
+      },
+      addAction: function (opts) {
+        return registerDockAction(def.id, opts, cleanups);
       },
       log: function () {
         var args = Array.prototype.slice.call(arguments);
@@ -945,9 +950,80 @@
     if (panelOpen) applyTheme(read(LS.theme, CFG.theme));
   }
 
+  function registerDockAction(pluginId, opts, cleanups) {
+    var item = {
+      id: pluginId,
+      label: (opts && opts.label) || pluginId,
+      title: (opts && opts.title) || "",
+      onClick: opts && opts.onClick
+    };
+    dockActions.push(item);
+    renderDock();
+    var remove = function () {
+      dockActions = dockActions.filter(function (x) { return x !== item; });
+      renderDock();
+    };
+    if (cleanups) cleanups.push(remove);
+    return remove;
+  }
+
+  function renderDock() {
+    if (!dockHost || !dockHost.shadowRoot) return;
+    var bar = dockHost.shadowRoot.querySelector(".dock");
+    if (!bar) return;
+    bar.innerHTML = "";
+
+    function makeBtn(label, title, primary, onClick) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "dbtn" + (primary ? " pri" : "");
+      b.textContent = label;
+      if (title) b.title = title;
+      b.addEventListener("click", onClick);
+      return b;
+    }
+
+    dockActions.forEach(function (act) {
+      bar.appendChild(makeBtn(act.label, act.title, false, function () {
+        if (typeof act.onClick === "function") act.onClick();
+      }));
+    });
+
+    bar.appendChild(makeBtn("Marketplace", "Linerify Marketplace (Alt+Shift+M)", false, function () {
+      if (!enabledSet().has("marketplace")) setEnabled("marketplace", true);
+      if (window.__LINERIFY_OPEN_MARKETPLACE__) window.__LINERIFY_OPEN_MARKETPLACE__();
+    }));
+
+    bar.appendChild(makeBtn("Linerify", "Panneau & Studio (Ctrl+Alt+L)", true, function () {
+      togglePanel();
+    }));
+  }
+
+  function buildDock() {
+    if (dockHost) return;
+    dockHost = document.createElement("div");
+    dockHost.id = "linerify-dock-host";
+    dockHost.style.cssText = "position:fixed;top:4px;right:148px;z-index:2147482950;pointer-events:none;-webkit-app-region:no-drag";
+    var sh = dockHost.attachShadow({ mode: "open" });
+    var st = document.createElement("style");
+    st.textContent = [
+      ":host{all:initial;font-family:'Inter',system-ui,sans-serif}",
+      ".dock{display:flex;align-items:center;gap:5px;pointer-events:auto;-webkit-app-region:no-drag;padding:2px 4px;border-radius:999px;background:rgba(14,14,22,.62);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px)}",
+      ".dbtn{border:0;background:rgba(255,255,255,.07);color:#eef0fa;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:500;cursor:pointer;transition:background .15s;white-space:nowrap;-webkit-app-region:no-drag}",
+      ".dbtn:hover{background:rgba(255,255,255,.18)}",
+      ".dbtn.pri{background:var(--linerify-accent,#a78bfa);color:#110b22;font-weight:600}"
+    ].join("");
+    var bar = document.createElement("div");
+    bar.className = "dock";
+    sh.append(st, bar);
+    document.body.appendChild(dockHost);
+    renderDock();
+  }
+
   function mountUi() {
     if (!document.body) return;
     buildPanel();
+    buildDock();
     togglePanel(false);
     window.addEventListener(
       "keydown",

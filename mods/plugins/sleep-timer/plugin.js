@@ -65,6 +65,7 @@ Linerify.register({
     }
 
     var timer = setInterval(update, 500);
+    if (api.addAction) api.addAction({ label: "Sleep", title: "Sleep Timer (Alt+T)", onClick: function () { open = !open; pill.classList.toggle("open", open); } });
     function onKey(e) {
       if (e.altKey && (e.key === "t" || e.key === "T")) {
         e.preventDefault();

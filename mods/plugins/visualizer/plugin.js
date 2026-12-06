@@ -5,7 +5,7 @@ Linerify.register({
   setup: function (api) {
     var canvas = document.createElement("canvas");
     canvas.id = "linerify-visualizer";
-    canvas.style.cssText = "position:fixed;left:0;right:0;bottom:0;height:68px;width:100%;pointer-events:none;z-index:2147481500;opacity:0.42";
+    canvas.style.cssText = "position:fixed;left:80px;right:16px;bottom:78px;height:42px;width:calc(100% - 96px);pointer-events:none;z-index:2;opacity:0.26;border-radius:10px";
     document.body.appendChild(canvas);
 
     var ctx = canvas.getContext("2d");
@@ -14,8 +14,8 @@ Linerify.register({
     var heights = new Array(bars).fill(4);
 
     function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = 68;
+      canvas.width = Math.max(300, window.innerWidth - 96);
+      canvas.height = 42;
     }
     resize();
     window.addEventListener("resize", resize);
@@ -31,8 +31,8 @@ Linerify.register({
       var w = Math.max(2, gap * 0.55);
       for (var i = 0; i < bars; i++) {
         var target = playing
-          ? 8 + Math.abs(Math.sin(now * 0.0045 + i * 0.45) * Math.cos(now * 0.002 + i * 0.2)) * 52
-          : 3;
+          ? 5 + Math.abs(Math.sin(now * 0.0045 + i * 0.45) * Math.cos(now * 0.002 + i * 0.2)) * 32
+          : 2;
         heights[i] += (target - heights[i]) * 0.16;
         var h = heights[i];
         var x = i * gap + (gap - w) * 0.5;
