@@ -9,7 +9,8 @@ Linerify.register({
      *  - per-band max sampling + "monstercat" neighbour smoothing
      *  - instant rise, gravity fall (frame-rate independent)
      *  - peak caps with hold + gravity fall
-     *  - thin bars, horizontal gradient (green -> yellow -> red by default)
+     *  - thin bars, horizontal gradient taken from the selected theme (--linerify-accent
+     *    ramp, dark anchor left / light right; Studio accent or colorMode:"custom" override)
      * Live-tunable via window.__LINERIFY_VIS__.set({...}) — persisted in localStorage.
      */
     var LS_KEY = "linerify:viz";
@@ -27,6 +28,7 @@ Linerify.register({
       peakFall: 0.5,     // peaks/s while falling
       barPx: 5,          // bar width target
       gapPx: 2,          // gap between bars
+      colorMode: "theme", // "theme" = follow the selected theme, "custom" = fixed colors below
       colors: ["#0ee683", "#ffd166", "#ff5470"]
     };
 
@@ -61,6 +63,7 @@ Linerify.register({
     var bands = null;          // per-bar [binLo, binHi)
     var bandsDirty = true;
     var grad = null;           // cached horizontal gradient
+    var DEFAULT_ACCENT = "#a78bfa";
     var audioCtx = null;
     var analyser = null;
     var freqData = null;
@@ -103,13 +106,55 @@ Linerify.register({
       bandsDirty = false;
     }
 
-    function buildGradient() {
-      var g = ctx2d.createLinearGradient(0, 0, canvas.width, 0);
-      var cols = cfg.colors && cfg.colors.length ? cfg.colors : DEFAULTS.colors;
-      for (var i = 0; i < cols.length; i++) {
-        g.addColorStop(cols.length === 1 ? 0 : i / (cols.length - 1), cols[i]);
+    function hexToRgb(s) {
+      var m = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(String(s || "").trim());
+      if (!m) return null;
+      var h = m[1];
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+    }
+    function shade(rgb, f) {
+      // f < 0 -> toward black, f > 0 -> toward white
+      var t = f < 0 ? 0 : 255, p = Math.abs(f);
+      return [
+        Math.round(rgb[0] + (t - rgb[0]) * p),
+        Math.round(rgb[1] + (t - rgb[1]) * p),
+        Math.round(rgb[2] + (t - rgb[2]) * p)
+      ];
+    }
+    function css(rgb) { return "rgb(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ")"; }
+
+    // cava gradient built from the active theme accent (--linerify-accent follows the
+    // selected theme; --accent-primary/secondary do NOT reliably follow it because the
+    // app's own definitions win). Darker anchor on the left, lighter on the right.
+    // An explicit Studio accent still overrides.
+    function themeRamp() {
+      try {
+        var st = JSON.parse(localStorage.getItem("linerify:studio") || "{}");
+        if (st && st.accent && hexToRgb(st.accent)) {
+          var a = hexToRgb(st.accent);
+          return [css(shade(a, -0.4)), st.accent, css(shade(a, 0.25))];
+        }
+      } catch (e) { /* ignore */ }
+      var cs = getComputedStyle(document.documentElement);
+      var acc = hexToRgb((cs.getPropertyValue("--linerify-accent") || "").trim()) || hexToRgb(DEFAULT_ACCENT);
+      return [css(shade(acc, -0.4)), css(acc), css(shade(acc, 0.28))];
+    }
+
+    var gradKey = "";
+    function currentGradient() {
+      var cols = cfg.colorMode === "custom" && cfg.colors && cfg.colors.length
+        ? cfg.colors.slice()
+        : themeRamp();
+      var key = cols.join(",");
+      if (key !== gradKey || !grad) {
+        gradKey = key;
+        grad = ctx2d.createLinearGradient(0, 0, canvas.width, 0);
+        for (var i = 0; i < cols.length; i++) {
+          grad.addColorStop(cols.length === 1 ? 0 : i / (cols.length - 1), cols[i]);
+        }
       }
-      return g;
+      return grad;
     }
 
     function streamAlive() {
@@ -203,8 +248,7 @@ Linerify.register({
 
       ctx2d.clearRect(0, 0, canvas.width, canvas.height);
       if (bandsDirty || !bands) computeBands();
-      if (!grad) grad = buildGradient();
-      ctx2d.fillStyle = grad;
+      ctx2d.fillStyle = currentGradient();
 
       var hasData = false;
       var raw = null;
@@ -259,6 +303,9 @@ Linerify.register({
     }
     raf = requestAnimationFrame(draw);
 
+    api.on("theme", function () { gradKey = ""; });           // immediate rebuild on theme switch
+    var colTimer = setInterval(function () { gradKey = ""; }, 700); // pick up theme/Studio accent changes
+
     window.__LINERIFY_VIS__ = {
       get: function () { return Object.assign({}, cfg); },
       set: function (patch) {
@@ -292,6 +339,7 @@ Linerify.register({
 
     api._cleanup = function () {
       cancelAnimationFrame(raf);
+      clearInterval(colTimer);
       window.removeEventListener("resize", resize);
       document.removeEventListener("playing", onMediaEvent, true);
       document.removeEventListener("ended", onMediaEvent, true);

@@ -2,6 +2,6 @@
   "id": "visualizer",
   "name": "Audio Visualizer",
   "kind": "extension",
-  "description": "cava-style spectrum: thin gradient bars, log bands, gravity fall & peaks",
+  "description": "cava-style spectrum in your theme colors: thin bars, log bands, gravity & peaks",
   "default": false
 }
