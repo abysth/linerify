@@ -6,13 +6,24 @@ Linerify.register({
     var canvas = document.createElement("canvas");
     canvas.id = "linerify-particles";
     canvas.setAttribute("aria-hidden", "true");
-    canvas.style.cssText = "position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.6";
+    canvas.style.cssText = "position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:.6;mix-blend-mode:screen";
     document.body.appendChild(canvas);
     var ctx = canvas.getContext("2d");
 
     var parts = [];
     var raf = 0;
     var running = true;
+    var SPEEDS = { calm: 0.55, normal: 1, fast: 1.7 };
+
+    function speedFactor() {
+      return SPEEDS[api.settings.get("speed")] || SPEEDS.normal;
+    }
+
+    function particleCount() {
+      var value = Number(api.settings.get("count"));
+      if (!isFinite(value) || value <= 0) value = 60;
+      return Math.max(10, Math.min(160, Math.round(value)));
+    }
 
     function accent() {
       var v = getComputedStyle(document.documentElement).getPropertyValue("--linerify-accent").trim();
@@ -28,14 +39,15 @@ Linerify.register({
     window.addEventListener("resize", resize);
 
     function spawn() {
-      var n = Math.max(34, Math.round(window.innerWidth / 34));
+      var n = particleCount();
+      var factor = speedFactor();
       parts = [];
       for (var i = 0; i < n; i++) {
         parts.push({
           x: Math.random() * canvas.width,
           y: Math.random() * canvas.height,
           r: 0.8 + Math.random() * 2.4,
-          vy: 0.12 + Math.random() * 0.4,
+          vy: (0.12 + Math.random() * 0.4) * factor,
           sway: Math.random() * Math.PI * 2,
           swaySpeed: 0.002 + Math.random() * 0.004,
           swayAmp: 8 + Math.random() * 26,
@@ -48,7 +60,10 @@ Linerify.register({
 
     var twinkle = api.settings.get("twinkle") !== false;
     var off = api.on("settings", function (evt) {
-      if (evt && evt.id === "particles") twinkle = api.settings.get("twinkle") !== false;
+      if (evt && evt.id === "particles") {
+        twinkle = api.settings.get("twinkle") !== false;
+        spawn();
+      }
     });
 
     function frame(t) {
@@ -81,6 +96,9 @@ Linerify.register({
     raf = requestAnimationFrame(frame);
 
     api.onTrack(function () { color = accent(); });
+    /* Theme changes must recolor the field immediately, not on the next track. */
+    api.on("theme", function () { color = accent(); });
+    api.every(1500, function () { color = accent(); });
 
     api._cleanupParticles = function () {
       running = false;

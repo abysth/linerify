@@ -1,0 +1,35 @@
+{
+  "id": "rain",
+  "name": "Digital Rain",
+  "kind": "plugin",
+  "description": "Falling glyphs in your theme accent, Matrix style",
+  "default": false,
+  "settings": [
+    {
+      "key": "size",
+      "label": "Glyph size",
+      "type": "number",
+      "min": 10,
+      "max": 26,
+      "step": 1,
+      "default": 15
+    },
+    {
+      "key": "speed",
+      "label": "Fall speed",
+      "type": "select",
+      "options": [
+        { "value": "slow", "label": "Slow" },
+        { "value": "normal", "label": "Normal" },
+        { "value": "fast", "label": "Fast" }
+      ],
+      "default": "normal"
+    },
+    {
+      "key": "glow",
+      "label": "Bright heads",
+      "type": "boolean",
+      "default": true
+    }
+  ]
+}

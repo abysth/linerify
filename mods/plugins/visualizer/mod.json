@@ -2,6 +2,19 @@
   "id": "visualizer",
   "name": "Audio Visualizer",
   "kind": "extension",
-  "description": "cava-style spectrum in your theme colors: thin bars, log bands, gravity & peaks",
-  "default": false
+  "description": "cava-style spectrum in your theme colors: bars, wave or a ring around the cover",
+  "default": false,
+  "settings": [
+    {
+      "key": "shape",
+      "label": "Shape",
+      "type": "select",
+      "default": "bars",
+      "options": [
+        { "value": "bars", "label": "Bars" },
+        { "value": "wave", "label": "Wave" },
+        { "value": "ring", "label": "Ring (cover)" }
+      ]
+    }
+  ]
 }

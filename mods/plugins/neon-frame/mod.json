@@ -1,0 +1,45 @@
+{
+  "id": "neon-frame",
+  "name": "Neon Frame",
+  "kind": "plugin",
+  "description": "An animated neon light frame breathing around the window",
+  "default": false,
+  "settings": [
+    {
+      "key": "width",
+      "label": "Frame width",
+      "type": "number",
+      "min": 1,
+      "max": 12,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "key": "speed",
+      "label": "Animation speed",
+      "type": "select",
+      "options": [
+        { "value": "slow", "label": "Slow" },
+        { "value": "normal", "label": "Normal" },
+        { "value": "fast", "label": "Fast" }
+      ],
+      "default": "normal"
+    },
+    {
+      "key": "mode",
+      "label": "Palette",
+      "type": "select",
+      "options": [
+        { "value": "accent", "label": "Theme accent" },
+        { "value": "rainbow", "label": "Rainbow" }
+      ],
+      "default": "accent"
+    },
+    {
+      "key": "glow",
+      "label": "Outer glow",
+      "type": "boolean",
+      "default": true
+    }
+  ]
+}

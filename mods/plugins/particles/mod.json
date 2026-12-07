@@ -1,7 +1,6 @@
 {
   "id": "particles",
   "name": "Floating Particles",
-  "kind": "plugin",
   "description": "Soft glowing particles drifting across the interface",
   "default": false,
   "settings": [
@@ -10,6 +9,26 @@
       "label": "Twinkling opacity",
       "type": "boolean",
       "default": true
+    },
+    {
+      "key": "count",
+      "label": "Particle count",
+      "type": "number",
+      "min": 10,
+      "max": 160,
+      "step": 5,
+      "default": 60
+    },
+    {
+      "key": "speed",
+      "label": "Drift speed",
+      "type": "select",
+      "options": [
+        { "value": "calm", "label": "Calm" },
+        { "value": "normal", "label": "Normal" },
+        { "value": "fast", "label": "Fast" }
+      ],
+      "default": "normal"
     }
   ]
 }

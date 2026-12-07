@@ -1,6 +1,6 @@
 {
   "name": "linerify",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Themes et plugins pour Liner - un Spicetify pour Liner",
@@ -8,7 +8,8 @@
     "linerify": "./bin/linerify.mjs"
   },
   "scripts": {
-    "linerify": "node ./bin/linerify.mjs"
+    "linerify": "node ./bin/linerify.mjs",
+    "test": "node --test test"
   },
   "engines": {
     "node": ">=20"

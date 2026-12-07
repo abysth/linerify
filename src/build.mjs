@@ -2,7 +2,7 @@ import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
-import { runtimeDir } from "./paths.mjs";
+import { modsDir, runtimeDir } from "./paths.mjs";
 
 export const MARK_START = "<!-- linerify:start -->";
 export const MARK_END = "<!-- linerify:end -->";
@@ -29,16 +29,79 @@ function pluginDefaults(plugin) {
   return defaults;
 }
 
-export function buildRuntimeConfig({ theme, enabled, themes, plugins, version }) {
+/*
+ * The CSS snippet catalog is shared by the Marketplace and the
+ * css-snippets plugin so both expose exactly the same effects.
+ */
+export async function readSnippets() {
+  const file = path.join(modsDir(), "shared", "snippets.json");
+  try {
+    const parsed = JSON.parse(await fsp.readFile(file, "utf8"));
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item) =>
+        item &&
+        typeof item.id === "string" &&
+        typeof item.name === "string" &&
+        typeof item.css === "string"
+    );
+  } catch {
+    return [];
+  }
+}
+
+/*
+ * Curated looks (shareable scenes) are data, not code: the community can add
+ * their own by editing mods/shared/looks.json without touching the runtime.
+ */
+export async function readLooks() {
+  const file = path.join(modsDir(), "shared", "looks.json");
+  try {
+    const parsed = JSON.parse(await fsp.readFile(file, "utf8"));
+    const items = Array.isArray(parsed) ? parsed : parsed && parsed.items;
+    if (!Array.isArray(items)) return [];
+    return items
+      .filter(
+        (item) =>
+          item &&
+          typeof item.id === "string" &&
+          typeof item.name === "string" &&
+          typeof item.theme === "string" &&
+          Array.isArray(item.enabled)
+      )
+      .map((item) => ({
+        id: item.id,
+        name: item.name,
+        description: item.description || "",
+        builtin: true,
+        snap: {
+          v: 1,
+          theme: item.theme,
+          enabled: item.enabled.filter((id) => typeof id === "string"),
+          options: item.options && typeof item.options === "object" ? item.options : {},
+          studio: item.studio && typeof item.studio === "object" ? item.studio : {},
+          bg: null,
+        },
+      }));
+  } catch {
+    return [];
+  }
+}
+
+export function buildRuntimeConfig({ theme, enabled, themes, plugins, snippets, looks, version, buildId }) {
   return {
     version,
+    buildId: buildId || version,
     theme,
     enabled,
+    snippets: snippets || [],
+    looks: looks || [],
     themes: themes.map((item) => ({
       id: item.id,
       name: item.name,
       description: item.description,
       accent: item.meta.accent !== false,
+      swatch: item.swatch || null,
     })),
     plugins: plugins.map((plugin) => ({
       id: plugin.id,
@@ -65,7 +128,16 @@ export async function writeModFiles(distDir, { config, themes, plugins, version 
   }
 
   const runtime = await fsp.readFile(path.join(runtimeDir(), "linerify.js"), "utf8");
-  const runtimeConfig = buildRuntimeConfig({ theme: config.theme, enabled: config.enabled, themes, plugins, version });
+  const runtimeConfig = buildRuntimeConfig({
+    theme: config.theme,
+    enabled: config.enabled,
+    themes,
+    plugins,
+    snippets: await readSnippets(),
+    looks: await readLooks(),
+    version,
+    buildId: config.appliedAt || version,
+  });
 
   const chunks = [];
   chunks.push(`window.__LINERIFY_CONFIG__ = ${JSON.stringify(runtimeConfig, null, 2)};`);

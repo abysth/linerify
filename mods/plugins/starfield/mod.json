@@ -1,0 +1,40 @@
+{
+  "id": "starfield",
+  "name": "Starfield",
+  "kind": "plugin",
+  "description": "A 3D starfield drifting through space in your theme accent",
+  "default": false,
+  "settings": [
+    {
+      "key": "density",
+      "label": "Star density",
+      "type": "number",
+      "min": 80,
+      "max": 800,
+      "step": 20,
+      "default": 300
+    },
+    {
+      "key": "speed",
+      "label": "Travel speed",
+      "type": "select",
+      "options": [
+        { "value": "calm", "label": "Calm drift" },
+        { "value": "normal", "label": "Cruise" },
+        { "value": "warp", "label": "Warp" }
+      ],
+      "default": "normal"
+    },
+    {
+      "key": "tint",
+      "label": "Star tint",
+      "type": "select",
+      "options": [
+        { "value": "theme", "label": "Theme accent" },
+        { "value": "white", "label": "White" },
+        { "value": "warm", "label": "Warm" }
+      ],
+      "default": "theme"
+    }
+  ]
+}

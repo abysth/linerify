@@ -10,39 +10,9 @@ Linerify.register({
     var onlyInstalled = false;
     var query = "";
 
-    var SWATCHES = {
-      aurora: ["#06050c", "#cbbcff", "#ff6fae"],
-      noir: ["#050505", "#fafafa", "#404040"],
-      synthwave: ["#0a0414", "#22d3ee", "#ff2ea6"],
-      comfy: ["#0e131f", "#4fd1c5", "#38bdf8"],
-      fluent: ["#1c1c1e", "#60cdff", "#2c2c30"],
-      catppuccin: ["#1e1e2e", "#cba6f7", "#f5c2e7"],
-      bloom: ["#0b0712", "#ff7eb6", "#7afcff"],
-      lucid: ["#06080d", "#38bdf8", "#141c2b"],
-      gruvify: ["#282828", "#fabd2f", "#fe8019"],
-      "starry-night": ["#060916", "#facc15", "#818cf8"],
-      dribbblish: ["#0f1117", "#ff4d6d", "#202430"],
-      "tokyo-night": ["#1a1b26", "#7aa2f7", "#bb9af7"],
-      dracula: ["#282a36", "#bd93f9", "#ff79c6"],
-      nord: ["#2e3440", "#88c0d0", "#8fbcbb"],
-      midnight: ["#000000", "#1ed760", "#121212"],
-      "one-dark": ["#282c34", "#61afef", "#e06c75"]
-    };
+    var SWATCH_FALLBACK = ["#121218", "#a78bfa", "#38bdf8"];
 
-    var SNIPPETS = [
-      { id: "hide-scrollbars", name: "Hide Scrollbars", desc: "Hide all scrollbars across the UI", css: "*{scrollbar-width:none!important}*::-webkit-scrollbar{width:0!important;height:0!important}" },
-      { id: "rounded-covers", name: "Rounded Covers", desc: "Extra rounded album artwork (18px)", css: "main img,[class*='aspect-square']{border-radius:18px!important}" },
-      { id: "sharp-ui", name: "Sharp / Square UI", desc: "Crisp studio-style corners (4px)", css: "main,[class*='h-[66px]'],[class*='rounded-panel'],main img{border-radius:4px!important}" },
-      { id: "compact-sidebar", name: "Compact Sidebar", desc: "Reduce left sidebar width", css: "aside{max-width:200px!important}" },
-      { id: "floating-pill-bar", name: "Floating Pill Player", desc: "Turn player bar into a floating pill", css: "[class*='h-[66px]']{border-radius:999px!important;margin:0 14px 10px!important}" },
-      { id: "glass-sidebar", name: "Translucent Sidebar", desc: "Frosted glass left sidebar", css: "aside{background-color:rgba(15,15,24,.45)!important;backdrop-filter:blur(22px)}" },
-      { id: "hover-lift", name: "Smooth Card Hover", desc: "Subtle lift animation on card hover", css: "main [class*='group']:hover{transform:translateY(-3px);transition:transform .2s ease}" },
-      { id: "hide-promos", name: "Hide Promo Banners", desc: "Hide promotional & upgrade banners", css: "[class*='upgrade'],[class*='promo'],[data-promo]{display:none!important}" },
-      { id: "glow-accent", name: "Accent Glow", desc: "Add soft glow to accent buttons", css: "[class*='bg-accent-brand']{box-shadow:0 0 22px -4px var(--linerify-accent,#a78bfa)!important}" },
-      { id: "larger-covers", name: "Zoom Covers on Hover", desc: "Subtle zoom on album covers when hovered", css: "main [class*='aspect-square'] img:hover{transform:scale(1.04);transition:transform .25s ease}" },
-      { id: "clean-borders", name: "Borderless Minimal", desc: "Remove panel separator borders", css: "main,aside,[class*='rounded-panel']{border-color:transparent!important}" },
-      { id: "dim-inactive", name: "Dim Idle Controls", desc: "Slightly dim player bar when idle", css: "[class*='h-[66px]']{opacity:.88;transition:opacity .2s}[class*='h-[66px]']:hover{opacity:1}" }
-    ];
+    var SNIPPETS = (window.Linerify && window.Linerify.snippets) || [];
 
     function readJson(k, fb) {
       try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; }
@@ -136,7 +106,7 @@ Linerify.register({
           if (q && (t.name + " " + t.description + " " + t.id).toLowerCase().indexOf(q) === -1) return;
           var card = document.createElement("div");
           card.className = "card";
-          var sw = SWATCHES[t.id] || ["#121218", "#a78bfa", "#38bdf8"];
+          var sw = Array.isArray(t.swatch) && t.swatch.length >= 2 ? t.swatch : SWATCH_FALLBACK;
           var swEl = document.createElement("div");
           swEl.className = "swatches";
           sw.forEach(function (c) { var s = document.createElement("span"); s.style.background = c; swEl.appendChild(s); });
@@ -244,6 +214,9 @@ Linerify.register({
     }
     shadow.querySelector(".close").addEventListener("click", function () { toggle(false); });
     backdrop.addEventListener("click", function (e) { if (e.target === backdrop) toggle(false); });
+
+    /* A theme change from the Linerify panel must refresh the "Active" badge. */
+    api.on("theme", function () { if (open) render(); });
 
     function onKey(e) {
       if (e.altKey && e.shiftKey && (e.key === "m" || e.key === "M")) {

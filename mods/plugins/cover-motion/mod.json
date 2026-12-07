@@ -1,0 +1,21 @@
+{
+  "id": "cover-motion",
+  "name": "Living Cover",
+  "kind": "plugin",
+  "description": "Spinning vinyl in the player bar and a soft zoom on artwork hover",
+  "default": false,
+  "settings": [
+    {
+      "key": "spin",
+      "label": "Vinyl rotation",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "hover",
+      "label": "Zoom on hover",
+      "type": "boolean",
+      "default": true
+    }
+  ]
+}

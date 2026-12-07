@@ -1,0 +1,24 @@
+{
+  "id": "liquid-glass",
+  "name": "Liquid Glass",
+  "kind": "plugin",
+  "description": "Frosted panels with specular highlights, light borders and a glassy player bar",
+  "default": false,
+  "settings": [
+    {
+      "key": "blur",
+      "label": "Blur strength",
+      "type": "number",
+      "min": 8,
+      "max": 48,
+      "step": 2,
+      "default": 26
+    },
+    {
+      "key": "shine",
+      "label": "Specular shine",
+      "type": "boolean",
+      "default": true
+    }
+  ]
+}

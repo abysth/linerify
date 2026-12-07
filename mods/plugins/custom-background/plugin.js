@@ -4,11 +4,13 @@ Linerify.register({
 
   setup: function (api) {
     var LS_KEY = "linerify:custom-bg";
+    var DB_NAME = "linerify";
+    var STORE = "assets";
+    var ASSET_KEY = "custom-background:upload";
     var DEFAULTS = {
       mode: "preset",
       preset: "nebula",
       url: "",
-      dataUrl: "",
       opacity: 0.55,
       blur: 14,
       brightness: 0.72,
@@ -34,11 +36,105 @@ Linerify.register({
     }
 
     function writeCfg(next) {
+      var clean = Object.assign({}, next);
+      /* Large base64 images live in IndexedDB, never in the 5 MB quota. */
+      delete clean.dataUrl;
       try {
-        localStorage.setItem(LS_KEY, JSON.stringify(next));
+        localStorage.setItem(LS_KEY, JSON.stringify(clean));
       } catch (e) {
         console.error("[Linerify:custom-background] storage full", e);
       }
+    }
+
+    var dbPromise = null;
+    function openDb() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise(function (resolve, reject) {
+        if (typeof indexedDB === "undefined") {
+          reject(new Error("IndexedDB unavailable"));
+          return;
+        }
+        var request = indexedDB.open(DB_NAME, 1);
+        request.onupgradeneeded = function () {
+          var db = request.result;
+          if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
+        };
+        request.onsuccess = function () { resolve(request.result); };
+        request.onerror = function () { reject(request.error); };
+      });
+      return dbPromise;
+    }
+
+    function idbGet(key) {
+      return openDb().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          var tx = db.transaction(STORE, "readonly");
+          var request = tx.objectStore(STORE).get(key);
+          request.onsuccess = function () { resolve(request.result || ""); };
+          request.onerror = function () { reject(request.error); };
+        });
+      });
+    }
+
+    function idbPut(key, value) {
+      return openDb().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          var tx = db.transaction(STORE, "readwrite");
+          tx.objectStore(STORE).put(value, key);
+          tx.oncomplete = function () { resolve(true); };
+          tx.onerror = function () { reject(tx.error); };
+        });
+      });
+    }
+
+    function idbDelete(key) {
+      return openDb().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          var tx = db.transaction(STORE, "readwrite");
+          tx.objectStore(STORE).delete(key);
+          tx.oncomplete = function () { resolve(true); };
+          tx.onerror = function () { reject(tx.error); };
+        });
+      });
+    }
+
+    var uploadSrc = "";
+    var uploadReady = false;
+
+    function persistUpload(value) {
+      uploadSrc = value;
+      uploadReady = true;
+      return idbPut(ASSET_KEY, value).catch(function (error) {
+        console.error("[Linerify:custom-background] IndexedDB write failed, falling back to localStorage", error);
+        try {
+          var cfg = readCfg();
+          cfg.dataUrl = value;
+          localStorage.setItem(LS_KEY, JSON.stringify(cfg));
+        } catch (e) {
+          console.error("[Linerify:custom-background] upload could not be persisted", e);
+        }
+      });
+    }
+
+    function loadUpload() {
+      var cfg = readCfg();
+      if (cfg.dataUrl) {
+        /* One-time migration from the old localStorage format. */
+        uploadSrc = cfg.dataUrl;
+        uploadReady = true;
+        persistUpload(cfg.dataUrl);
+        writeCfg(cfg);
+        return;
+      }
+      idbGet(ASSET_KEY)
+        .then(function (value) {
+          uploadSrc = value || "";
+          uploadReady = true;
+          render();
+        })
+        .catch(function () {
+          uploadReady = true;
+        });
     }
 
     var layer = document.getElementById("linerify-custom-bg");
@@ -77,8 +173,11 @@ Linerify.register({
     function render() {
       var cfg = readCfg();
       var imgSrc = "";
-      if (cfg.mode === "upload" && cfg.dataUrl) {
-        imgSrc = 'url("' + cfg.dataUrl.replace(/["\\]/g, "") + '")';
+      if (cfg.mode === "upload" && uploadSrc) {
+        imgSrc = 'url("' + uploadSrc.replace(/["\\]/g, "") + '")';
+      } else if (cfg.mode === "upload" && !uploadReady) {
+        /* Storage read is async: show the preset until the image arrives. */
+        imgSrc = PRESETS[cfg.preset] || PRESETS.nebula;
       } else if (cfg.mode === "url" && cfg.url) {
         imgSrc = 'url("' + cfg.url.replace(/["\\]/g, "") + '")';
       } else {
@@ -96,11 +195,18 @@ Linerify.register({
       get: readCfg,
       set: function (patch) {
         var next = Object.assign({}, readCfg(), patch);
+        if (patch && patch.dataUrl) persistUpload(patch.dataUrl);
+        if (patch && patch.mode === "upload" && !patch.dataUrl && !uploadSrc) {
+          /* Nothing uploaded yet: keep presets visible. */
+          next.mode = "preset";
+        }
         writeCfg(next);
         render();
         return next;
       },
       reset: function () {
+        uploadSrc = "";
+        idbDelete(ASSET_KEY).catch(function () { /* nothing stored */ });
         writeCfg(DEFAULTS);
         render();
         return DEFAULTS;
@@ -108,6 +214,7 @@ Linerify.register({
     };
 
     render();
+    loadUpload();
     api._refreshBg = render;
   },
 

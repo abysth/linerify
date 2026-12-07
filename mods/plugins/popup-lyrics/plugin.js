@@ -7,24 +7,15 @@ Linerify.register({
     host.id = "linerify-lyrics-host";
     var shadow = host.attachShadow({ mode: "open" });
     var visible = false;
-    var cache = new Map();
     var lines = [];
     var timer = null;
-    var LS_LYRICS = "linerify:lyrics";
-    var LDEF = { size: 30, spacing: 1.5, align: "left", font: "", glow: true, blur: true, bold: true };
+    var loadToken = 0;
     /* Popup uses a smaller base size than the Full App Display. */
     var POP_RATIO = 0.6;
 
-    function readLyrics() {
-      try {
-        var raw = localStorage.getItem(LS_LYRICS);
-        var val = raw ? JSON.parse(raw) : {};
-        return Object.assign({}, LDEF, val && typeof val === "object" ? val : {});
-      } catch (e) { return Object.assign({}, LDEF); }
-    }
-    function writeLyrics(s) {
-      try { localStorage.setItem(LS_LYRICS, JSON.stringify(s)); } catch (e) { /* storage unavailable */ }
-    }
+    // Shared runtime lyrics service (LRCLIB cache + display settings).
+    var readLyrics = function () { return api.lyrics.style.read(); };
+    var writeLyrics = function (patch) { return api.lyrics.style.write(patch); };
 
     shadow.innerHTML = [
       "<style>",
@@ -151,15 +142,6 @@ Linerify.register({
       var s = readLyrics(); s.blur = !s.blur; writeLyrics(s); applyStyle(); syncStrip();
     });
 
-    function parseLrc(lrc) {
-      var out = [];
-      lrc.split(/\r?\n/).forEach(function (row) {
-        var m = row.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);
-        if (m) out.push({ time: Number(m[1]) * 60 + Number(m[2]), text: m[3] || "♪" });
-      });
-      return out;
-    }
-
     function renderLines(items, synced) {
       lines = items;
       body.innerHTML = "";
@@ -191,30 +173,15 @@ Linerify.register({
         return;
       }
       ttl.textContent = track.title + (track.artist ? " — " + track.artist : "");
-      var key = track.artist + "::" + track.title;
-      if (cache.has(key)) {
-        var cached = cache.get(key);
-        renderLines(cached.items, cached.synced);
-        return;
-      }
+      var token = ++loadToken;
       body.textContent = "Searching lyrics…";
-      var url = "https://lrclib.net/api/get?track_name=" + encodeURIComponent(track.title) + "&artist_name=" + encodeURIComponent(track.artist || "");
-      fetch(url)
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (data) {
-          if (data && data.syncedLyrics) {
-            var parsed = parseLrc(data.syncedLyrics);
-            cache.set(key, { items: parsed, synced: true });
-            renderLines(parsed, true);
-          } else if (data && data.plainLyrics) {
-            var plain = data.plainLyrics.split(/\r?\n/);
-            cache.set(key, { items: plain, synced: false });
-            renderLines(plain, false);
-          } else {
-            renderLines([], false);
-          }
+      api.lyrics.load(track)
+        .then(function (result) {
+          if (token !== loadToken) return;
+          renderLines(result.items, result.synced);
         })
         .catch(function () {
+          if (token !== loadToken) return;
           body.textContent = "Could not load lyrics (offline or API unavailable).";
         });
     }
@@ -245,6 +212,12 @@ Linerify.register({
         loadTrack(api.track());
       }
     }
+
+    // Full App Display edits the same settings: keep both views in sync.
+    api.on("lyricsstyle", function () {
+      applyStyle();
+      if (setStrip.classList.contains("open")) syncStrip();
+    });
 
     if (api.addAction) api.addAction({ label: "Lyrics", title: "Popup Lyrics (Alt+Y)", onClick: function () { toggle(); } });
     shadow.querySelector(".x").addEventListener("click", function () { toggle(false); });

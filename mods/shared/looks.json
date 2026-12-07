@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "builtin:aurora-dreams",
+      "name": "Aurora Dreams",
+      "description": "Slow aurora, frosted glass and a ring of light around the cover.",
+      "theme": "aurora",
+      "enabled": ["aurora-bg", "starfield", "particles", "glassmorphism", "liquid-glass", "ambilight", "visualizer", "theme-fade"],
+      "options": {
+        "visualizer": { "shape": "ring" },
+        "particles": { "count": 70, "speed": "slow", "twinkle": true }
+      }
+    },
+    {
+      "id": "builtin:midnight-focus",
+      "name": "Midnight Focus",
+      "description": "Low contrast, no distractions, a single gentle waveform.",
+      "theme": "midnight",
+      "enabled": ["night-light", "glassmorphism", "smooth-scroll", "theme-fade", "visualizer"],
+      "options": {
+        "visualizer": { "shape": "wave" },
+        "night-light": { "strong": false }
+      }
+    },
+    {
+      "id": "builtin:neon-nights",
+      "name": "Neon Nights",
+      "description": "Synthwave grid, neon frame and bars that react to the music.",
+      "theme": "synthwave",
+      "enabled": ["glow-neon", "neon-frame", "starfield", "cursor-glow", "ripple", "tilt-cards", "cover-motion", "visualizer"],
+      "options": {
+        "visualizer": { "shape": "bars" },
+        "starfield": { "density": 160, "speed": "normal", "tint": "accent" }
+      }
+    },
+    {
+      "id": "builtin:cozy-morning",
+      "name": "Cozy Morning",
+      "description": "Warm colours, soft motion and nothing that fights for attention.",
+      "theme": "comfy",
+      "enabled": ["glassmorphism", "theme-fade", "cover-motion", "ambilight", "ripple"],
+      "options": {}
+    },
+    {
+      "id": "builtin:rainy-day",
+      "name": "Rainy Day",
+      "description": "Rain on the window, frosted panels and a slow wave.",
+      "theme": "tokyo-night",
+      "enabled": ["rain", "liquid-glass", "theme-fade", "visualizer", "ambilight"],
+      "options": {
+        "rain": { "size": 18, "speed": "slow", "glow": true },
+        "visualizer": { "shape": "wave" }
+      }
+    },
+    {
+      "id": "builtin:stargazer",
+      "name": "Stargazer",
+      "description": "Fireflies, deep space and a halo around the artwork.",
+      "theme": "starry-night",
+      "enabled": ["starfield", "weather-fx", "ambilight", "cover-motion", "lyrics-motion", "visualizer"],
+      "options": {
+        "weather-fx": { "mode": "fireflies", "count": 70, "glow": true },
+        "visualizer": { "shape": "ring" }
+      }
+    },
+    {
+      "id": "builtin:karaoke-night",
+      "name": "Karaoke Night",
+      "description": "Big animated lyrics and glowing bars for singing along.",
+      "theme": "dracula",
+      "enabled": ["lyrics-motion", "popup-lyrics", "visualizer", "glow-neon", "theme-fade"],
+      "options": {
+        "visualizer": { "shape": "bars" }
+      }
+    }
+  ]
+}

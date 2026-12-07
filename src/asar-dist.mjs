@@ -32,10 +32,6 @@ export function appVersion(asarPath) {
   }
 }
 
-function normalize(entry) {
-  return entry.replace(/\\/g, "/").replace(/^\/+/, "");
-}
-
 export async function ensureDistFromAsar(asarPath, version) {
   const target = distCacheDir(version);
   const index = path.join(target, "index.html");

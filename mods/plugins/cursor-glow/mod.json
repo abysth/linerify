@@ -1,0 +1,37 @@
+{
+  "id": "cursor-glow",
+  "name": "Cursor Glow",
+  "kind": "plugin",
+  "description": "A soft accent spotlight that follows the mouse",
+  "default": false,
+  "settings": [
+    {
+      "key": "size",
+      "label": "Glow size",
+      "type": "number",
+      "min": 120,
+      "max": 640,
+      "step": 20,
+      "default": 340
+    },
+    {
+      "key": "intensity",
+      "label": "Intensity",
+      "type": "number",
+      "min": 0.05,
+      "max": 0.8,
+      "step": 0.05,
+      "default": 0.38
+    },
+    {
+      "key": "ease",
+      "label": "Follow",
+      "type": "select",
+      "options": [
+        { "value": "smooth", "label": "Smooth" },
+        { "value": "instant", "label": "Instant" }
+      ],
+      "default": "smooth"
+    }
+  ]
+}

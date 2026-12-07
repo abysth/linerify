@@ -40,6 +40,16 @@ export function listMods(type) {
     } catch (error) {
       throw new Error(`Invalid metadata: ${metaFile} (${error.message})`);
     }
+    let swatch = null;
+    if (type === "themes") {
+      let css = "";
+      try {
+        css = fs.readFileSync(codeFile, "utf8");
+      } catch {
+        /* unreadable theme, doctor reports it */
+      }
+      swatch = themeSwatch(meta, css);
+    }
     entries.push({
       id: meta.id || name.name,
       name: meta.name || name.name,
@@ -47,6 +57,7 @@ export function listMods(type) {
       kind: meta.kind || "plugin",
       default: meta.default === true,
       settings: Array.isArray(meta.settings) ? meta.settings : [],
+      swatch,
       dir,
       codeFile,
       metaFile,
@@ -54,6 +65,25 @@ export function listMods(type) {
     });
   }
   return entries.sort((a, b) => a.name.localeCompare(b.name, "en"));
+}
+
+function cssVariable(css, name) {
+  const match = String(css).match(new RegExp(`--${name}\\s*:\\s*([^;]+);`));
+  return match ? match[1].trim() : "";
+}
+
+/*
+ * A 3-color preview derived from the theme CSS itself, so the marketplace
+ * never needs a hand-maintained palette. theme.json may override it.
+ */
+export function themeSwatch(meta, css) {
+  if (Array.isArray(meta && meta.swatch) && meta.swatch.length >= 2) {
+    return meta.swatch.slice(0, 3).map(String);
+  }
+  const bg = cssVariable(css, "bg-canvas") || cssVariable(css, "bg-primary");
+  const accent = cssVariable(css, "linerify-accent") || cssVariable(css, "accent-brand");
+  const secondary = cssVariable(css, "accent-primary") || cssVariable(css, "accent-brand") || accent;
+  return [bg || "#121218", accent || "#a78bfa", secondary || "#38bdf8"];
 }
 
 export function defaultEnabled(plugins) {

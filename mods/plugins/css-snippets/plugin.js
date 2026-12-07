@@ -8,21 +8,24 @@ Linerify.register({
 
   setup: function (api) {
     var styleNode = null;
+    var catalog = {};
+    ((window.Linerify && window.Linerify.snippets) || []).forEach(function (snippet) {
+      catalog[snippet.id] = snippet.css;
+    });
+    var SETTINGS = [
+      { key: "hideScrollbars", snippet: "hide-scrollbars", fallback: true },
+      { key: "roundCovers", snippet: "rounded-covers", fallback: false },
+      { key: "compactSidebar", snippet: "compact-sidebar", fallback: false },
+      { key: "smoothHover", snippet: "hover-lift", fallback: true }
+    ];
 
     function buildCss() {
       var parts = [];
-      if (api.settings.get("hideScrollbars") !== false) {
-        parts.push("* { scrollbar-width: none !important; } *::-webkit-scrollbar { width: 0 !important; height: 0 !important; }");
-      }
-      if (api.settings.get("roundCovers")) {
-        parts.push("main img, [class*='aspect-square'] { border-radius: 16px !important; }");
-      }
-      if (api.settings.get("compactSidebar")) {
-        parts.push("aside { max-width: 210px !important; }");
-      }
-      if (api.settings.get("smoothHover") !== false) {
-        parts.push("main [class*='group']:hover { transform: translateY(-2px); transition: transform 0.2s cubic-bezier(0.22,1,0.36,1); }");
-      }
+      SETTINGS.forEach(function (item) {
+        var value = api.settings.get(item.key);
+        if (value === undefined) value = item.fallback;
+        if (value && catalog[item.snippet]) parts.push(catalog[item.snippet]);
+      });
       return parts.join("\n");
     }
 

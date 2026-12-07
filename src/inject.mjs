@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
+import { createRequire } from "node:module";
 import {
-  BUILD_NAME,
   BUNDLE_VERSION,
   activeStatePath,
   buildDir,
@@ -16,7 +16,8 @@ import { defaultEnabled, listMods, loadConfig, saveConfig } from "./config.mjs";
 import { ensureDistFromAsar, appVersion } from "./asar-dist.mjs";
 import { MARK_START, patchIndex, resolveSelection, writeModFiles } from "./build.mjs";
 
-const TOOL_VERSION = "0.1.0";
+const require = createRequire(import.meta.url);
+const TOOL_VERSION = require("../package.json").version;
 
 export function readState() {
   try {
@@ -154,8 +155,22 @@ export async function apply(options = {}) {
 
   saveBackup(readState());
 
-  await fsp.rm(target, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 });
-  await fsp.rename(staging, target);
+  /*
+   * Swap in two renames and roll back if the second one fails, so a failed
+   * apply never leaves the user without a working bundle.
+   */
+  const previous = `${target}.old`;
+  await fsp.rm(previous, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 });
+  if (fs.existsSync(target)) await fsp.rename(target, previous);
+  try {
+    await fsp.rename(staging, target);
+  } catch (error) {
+    if (fs.existsSync(previous) && !fs.existsSync(target)) {
+      await fsp.rename(previous, target);
+    }
+    throw error;
+  }
+  await fsp.rm(previous, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 });
 
   const state = {
     bundleVersion: BUNDLE_VERSION,
@@ -177,7 +192,9 @@ export async function apply(options = {}) {
 export async function restore() {
   const backup = readBackup();
   const target = buildDir();
-  await fsp.rm(target, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 });
+  for (const dir of [target, `${target}.old`, `${target}.tmp`]) {
+    await fsp.rm(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 });
+  }
 
   const statePath = activeStatePath();
   if (backup) {

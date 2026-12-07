@@ -14,19 +14,22 @@ Linerify.register({
      * Live-tunable via window.__LINERIFY_VIS__.set({...}) — persisted in localStorage.
      */
     var LS_KEY = "linerify:viz";
+    var CFG_VERSION = 2;
     var DEFAULTS = {
-      height: 72,        // px
-      opacity: 0.36,
+      v: CFG_VERSION,
+      shape: "bars",     // "bars" | "wave" | "ring" (around the player-bar cover)
+      height: 84,        // px
+      opacity: 0.92,
       fmin: 50,          // Hz
       fmax: 10000,       // Hz
       gain: 1.0,
-      curve: 1.35,       // >1 = quieter lows, punchier highs
-      gravity: 3.2,      // fall speed (accelerating, like cava)
-      rise: 0.6,         // rise smoothing per 60fps frame
+      curve: 1.15,       // >1 = quieter lows, punchier highs
+      gravity: 2.4,      // fall speed (accelerating, like cava)
+      rise: 1.0,         // rise smoothing per 60fps frame
       peaks: true,
-      peakHold: 0.35,    // s before a peak starts falling
+      peakHold: 0.25,    // s before a peak starts falling
       peakFall: 0.5,     // peaks/s while falling
-      barPx: 5,          // bar width target
+      barPx: 4,          // bar width target
       gapPx: 2,          // gap between bars
       colorMode: "theme", // "theme" = follow the selected theme, "custom" = fixed colors below
       colors: ["#0ee683", "#ffd166", "#ff5470"]
@@ -35,7 +38,23 @@ Linerify.register({
     function readCfg() {
       try {
         var raw = localStorage.getItem(LS_KEY);
-        return Object.assign({}, DEFAULTS, raw ? JSON.parse(raw) : {});
+        var saved = raw ? JSON.parse(raw) : {};
+        var cfg = Object.assign({}, DEFAULTS, saved);
+        if (!saved || saved.v !== CFG_VERSION) {
+          /* Old builds were nearly invisible (2px z-index, 0.36 opacity). */
+          cfg = Object.assign({}, cfg, {
+            v: CFG_VERSION,
+            height: DEFAULTS.height,
+            opacity: DEFAULTS.opacity,
+            barPx: DEFAULTS.barPx,
+            gapPx: DEFAULTS.gapPx,
+            curve: DEFAULTS.curve,
+            rise: DEFAULTS.rise,
+            gravity: DEFAULTS.gravity
+          });
+          try { localStorage.setItem(LS_KEY, JSON.stringify(cfg)); } catch (e) { /* ignore */ }
+        }
+        return cfg;
       } catch (e) {
         return Object.assign({}, DEFAULTS);
       }
@@ -46,12 +65,19 @@ Linerify.register({
       } catch (e) { /* ignore */ }
     }
     var cfg = readCfg();
+    /* The panel stores the selected shape in diagram options; keep both stores aligned. */
+    var optionShape = api.settings.get("shape");
+    if (optionShape && optionShape !== cfg.shape) {
+      cfg.shape = optionShape;
+      writeCfg(cfg);
+    }
 
     var canvas = document.createElement("canvas");
     canvas.id = "linerify-visualizer";
+    /* z-index must beat the app content, which otherwise paints over the bars. */
     canvas.style.cssText = "position:fixed;left:84px;right:16px;bottom:78px;height:" + cfg.height +
-      "px;width:calc(100% - 100px);pointer-events:none;z-index:2;opacity:" + cfg.opacity +
-      ";border-radius:10px";
+      "px;width:calc(100% - 100px);pointer-events:none;z-index:9999;opacity:" + cfg.opacity +
+      ";border-radius:10px;mix-blend-mode:screen";
     document.body.appendChild(canvas);
 
     var ctx2d = canvas.getContext("2d");
@@ -75,13 +101,59 @@ Linerify.register({
     var lastFrame = performance.now();
     var fakeUntil = 0;
 
+    function coverCenter() {
+      var bar = document.querySelector("[class*='h-[66px]']");
+      var best = null;
+      var area = 0;
+      if (bar) {
+        var imgs = bar.querySelectorAll("img");
+        for (var i = 0; i < imgs.length; i++) {
+          var rect = imgs[i].getBoundingClientRect();
+          var size = rect.width * rect.height;
+          if (size > area) {
+            area = size;
+            best = rect;
+          }
+        }
+      }
+      if (!best || area < 900) {
+        return { x: 104, y: window.innerHeight - 110, size: 110 };
+      }
+      return {
+        x: best.x + best.width / 2,
+        y: best.y + best.height / 2,
+        size: Math.max(100, Math.min(180, best.width * 2.6))
+      };
+    }
+
     function resize() {
-      canvas.width = Math.max(300, window.innerWidth - 100);
-      canvas.height = cfg.height;
-      canvas.style.height = cfg.height + "px";
       canvas.style.opacity = cfg.opacity;
-      var step = Math.max(4, cfg.barPx + cfg.gapPx);
-      N = Math.max(16, Math.min(300, Math.floor(canvas.width / step)));
+      if (cfg.shape === "ring") {
+        var point = coverCenter();
+        var size = Math.round(point.size);
+        canvas.width = size;
+        canvas.height = size;
+        canvas.style.left = Math.round(point.x - size / 2) + "px";
+        canvas.style.top = Math.round(point.y - size / 2) + "px";
+        canvas.style.right = "auto";
+        canvas.style.bottom = "auto";
+        canvas.style.width = size + "px";
+        canvas.style.height = size + "px";
+        canvas.style.borderRadius = "50%";
+        N = 64;
+      } else {
+        canvas.style.left = "84px";
+        canvas.style.right = "16px";
+        canvas.style.top = "auto";
+        canvas.style.bottom = "78px";
+        canvas.style.width = "calc(100% - 100px)";
+        canvas.style.height = cfg.height + "px";
+        canvas.style.borderRadius = "10px";
+        canvas.width = Math.max(300, window.innerWidth - 100);
+        canvas.height = cfg.height;
+        var step = Math.max(4, cfg.barPx + cfg.gapPx);
+        N = Math.max(16, Math.min(300, Math.floor(canvas.width / step)));
+      }
       heights = new Array(N).fill(0);
       peaks = new Array(N).fill(0);
       peakT = new Array(N).fill(0);
@@ -142,14 +214,18 @@ Linerify.register({
     }
 
     var gradKey = "";
+    var gradCols = [];
     function currentGradient() {
       var cols = cfg.colorMode === "custom" && cfg.colors && cfg.colors.length
         ? cfg.colors.slice()
         : themeRamp();
-      var key = cols.join(",");
+      gradCols = cols;
+      var key = cols.join(",") + "@" + canvas.height + "@" + canvas.width;
       if (key !== gradKey || !grad) {
         gradKey = key;
-        grad = ctx2d.createLinearGradient(0, 0, canvas.width, 0);
+        /* Vertical gradient: quiet/short bars keep the dark anchor, loud peaks
+         * reach the bright accent (the classic cava look). */
+        grad = ctx2d.createLinearGradient(0, canvas.height, 0, 0);
         for (var i = 0; i < cols.length; i++) {
           grad.addColorStop(cols.length === 1 ? 0 : i / (cols.length - 1), cols[i]);
         }
@@ -264,8 +340,6 @@ Linerify.register({
         hasData = true;
       }
 
-      var step = canvas.width / N;
-      var barW = Math.max(2, Math.min(cfg.barPx, step - 1));
       var H = canvas.height;
       for (var i = 0; i < N; i++) {
         var target = raw ? raw[i] : 0;
@@ -290,13 +364,68 @@ Linerify.register({
             peaks[i] = Math.max(h, p - cfg.peakFall * dt);
           }
         }
+      }
 
-        if (h > 0.002 || (!hasData && peaks[i] > 0.002)) {
-          var x = i * step + (step - barW) * 0.5;
-          var px = Math.max(2, h * (H - 4));
+      if (cfg.shape === "ring") {
+        var cx = canvas.width / 2;
+        var cy = canvas.height / 2;
+        var inner = canvas.width * 0.30;
+        var span = canvas.width * 0.17;
+        var ring = ctx2d.createRadialGradient(cx, cy, inner, cx, cy, inner + span);
+        var cols = gradCols.length ? gradCols : ["#a78bfa"];
+        for (var c = 0; c < cols.length; c++) {
+          ring.addColorStop(cols.length === 1 ? 0 : c / (cols.length - 1), cols[c]);
+        }
+        ctx2d.strokeStyle = ring;
+        ctx2d.lineWidth = Math.max(2, cfg.barPx * 0.75);
+        ctx2d.lineCap = "round";
+        for (var r = 0; r < N; r++) {
+          var len = heights[r] * span;
+          if (len < 0.5) continue;
+          var angle = (r / N) * Math.PI * 2 - Math.PI / 2;
+          var co = Math.cos(angle);
+          var si = Math.sin(angle);
+          ctx2d.beginPath();
+          ctx2d.moveTo(cx + co * inner, cy + si * inner);
+          ctx2d.lineTo(cx + co * (inner + len), cy + si * (inner + len));
+          ctx2d.stroke();
+        }
+        return;
+      }
+
+      var step = canvas.width / N;
+      if (cfg.shape === "wave") {
+        var pts = [];
+        for (var w = 0; w < N; w++) {
+          pts.push([w * step + step / 2, H - 4 - heights[w] * (H - 4)]);
+        }
+        ctx2d.beginPath();
+        ctx2d.moveTo(0, H);
+        for (var q = 0; q < pts.length; q++) ctx2d.lineTo(pts[q][0], pts[q][1]);
+        ctx2d.lineTo(canvas.width, H);
+        ctx2d.closePath();
+        ctx2d.globalAlpha = 0.16;
+        ctx2d.fill();
+        ctx2d.globalAlpha = 1;
+        ctx2d.beginPath();
+        ctx2d.moveTo(pts[0][0], pts[0][1]);
+        for (var k = 1; k < pts.length; k++) ctx2d.lineTo(pts[k][0], pts[k][1]);
+        ctx2d.lineWidth = 2;
+        ctx2d.lineJoin = "round";
+        ctx2d.strokeStyle = currentGradient();
+        ctx2d.stroke();
+        return;
+      }
+
+      var barW = Math.max(2, Math.min(cfg.barPx, step - 1));
+      for (var b = 0; b < N; b++) {
+        var bh = heights[b];
+        if (bh > 0.002 || (!hasData && peaks[b] > 0.002)) {
+          var x = b * step + (step - barW) * 0.5;
+          var px = Math.max(2, bh * (H - 4));
           ctx2d.fillRect(x, H - px, barW, px);
-          if (cfg.peaks && peaks[i] > h + 0.01) {
-            ctx2d.fillRect(x, Math.max(0, H - peaks[i] * (H - 4) - 4), barW, 2);
+          if (cfg.peaks && peaks[b] > bh + 0.01) {
+            ctx2d.fillRect(x, Math.max(0, H - peaks[b] * (H - 4) - 4), barW, 2);
           }
         }
       }
@@ -351,6 +480,12 @@ Linerify.register({
       }
       delete window.__LINERIFY_VIS__;
     };
+  },
+
+  onSetting: function (api, key, value) {
+    if (key === "shape" && window.__LINERIFY_VIS__) {
+      window.__LINERIFY_VIS__.set({ shape: value });
+    }
   },
 
   teardown: function (api) {
