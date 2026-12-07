@@ -10,7 +10,8 @@
       "options": {
         "visualizer": { "shape": "ring" },
         "particles": { "count": 70, "speed": "slow", "twinkle": true }
-      }
+      },
+      "preview": { "from": "#081120", "to": "#142c3e", "glow": "#7de3c3", "glow2": "#b9a7ff" }
     },
     {
       "id": "builtin:midnight-focus",
@@ -21,7 +22,8 @@
       "options": {
         "visualizer": { "shape": "wave" },
         "night-light": { "strong": false }
-      }
+      },
+      "preview": { "from": "#020503", "to": "#0b1a10", "glow": "#1ed760", "glow2": "#0f4d2c" }
     },
     {
       "id": "builtin:neon-nights",
@@ -32,7 +34,8 @@
       "options": {
         "visualizer": { "shape": "bars" },
         "starfield": { "density": 160, "speed": "normal", "tint": "accent" }
-      }
+      },
+      "preview": { "from": "#0a0414", "to": "#2c0b3c", "glow": "#ff2ea6", "glow2": "#22d3ee" }
     },
     {
       "id": "builtin:cozy-morning",
@@ -40,7 +43,8 @@
       "description": "Warm colours, soft motion and nothing that fights for attention.",
       "theme": "comfy",
       "enabled": ["glassmorphism", "theme-fade", "cover-motion", "ambilight", "ripple"],
-      "options": {}
+      "options": {},
+      "preview": { "from": "#171310", "to": "#2a2018", "glow": "#e8b078", "glow2": "#4fd1c5" }
     },
     {
       "id": "builtin:rainy-day",
@@ -51,7 +55,8 @@
       "options": {
         "rain": { "size": 18, "speed": "slow", "glow": true },
         "visualizer": { "shape": "wave" }
-      }
+      },
+      "preview": { "from": "#12141d", "to": "#1e2740", "glow": "#7aa2f7", "glow2": "#4a5680" }
     },
     {
       "id": "builtin:stargazer",
@@ -62,7 +67,8 @@
       "options": {
         "weather-fx": { "mode": "fireflies", "count": 70, "glow": true },
         "visualizer": { "shape": "ring" }
-      }
+      },
+      "preview": { "from": "#060916", "to": "#12203a", "glow": "#facc15", "glow2": "#818cf8" }
     },
     {
       "id": "builtin:karaoke-night",
@@ -72,7 +78,8 @@
       "enabled": ["lyrics-motion", "popup-lyrics", "visualizer", "glow-neon", "theme-fade"],
       "options": {
         "visualizer": { "shape": "bars" }
-      }
+      },
+      "preview": { "from": "#1e1f29", "to": "#38193a", "glow": "#ff79c6", "glow2": "#bd93f9" }
     }
   ]
 }

@@ -73,6 +73,8 @@ export async function readLooks() {
         id: item.id,
         name: item.name,
         description: item.description || "",
+        preview:
+          item.preview && typeof item.preview === "object" ? item.preview : null,
         builtin: true,
         snap: {
           v: 1,

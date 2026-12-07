@@ -12,7 +12,7 @@ bundle. `linerify restore` brings back the original state.
 - **24 plugins**: **Linerify Marketplace** (`Alt+Shift+M` — 4-tab store: Themes / Extensions / CSS Snippets / Apps & Plugins), **Cover Backdrop** (`cover-backdrop`), **Custom Background** (`custom-background` — local image, URL or presets + blur/opacity/vignette), **Dynamic Accent** (`dynamic-accent`), **Grain** (`grain`), **CSS Snippets** (`css-snippets`), **Neon Glow** (`glow-neon`), **Glassmorphism** (`glassmorphism`), **Liquid Glass** (`liquid-glass`), **Aurora Background** (`aurora-bg`), **Floating Particles** (`particles`), **Starfield** (`starfield`), **Rain** (`rain`), **Seasonal Overlay** (`weather-fx` — snow, petals, fireflies), **Ambilight** (`ambilight`), **Living Cover** (`cover-motion`), **Lyrics Motion** (`lyrics-motion`), **Theme Fade** (`theme-fade`), **Cursor Glow** (`cursor-glow`), **Ripple** (`ripple`), **Neon Frame** (`neon-frame`), **3D Tilt Cards** (`tilt-cards`), **Butter Smooth Scroll** (`smooth-scroll`), **Night Light** (`night-light`, `Alt+N`).
 - **10 extensions** (inspired by Spicetify): **Full App Display** (`Alt+F` — Apple Music-style layout, synced lyrics + a **Lyrics Settings menu**), **Keyboard Shortcuts** (`Space`, `J`/`K`/`L`, `M`, `/`, `?`), **Popup Lyrics** (`Alt+Y`), **Loopy Loop** (`Alt+B`), **Shuffle+** (`Alt+S`), **Bookmark** (`Alt+M`), **Now Playing HUD**, **Playback Speed** (`Alt+V`), **Sleep Timer** (`Alt+T`), **Audio Visualizer** (bars, wave or a ring around the player-bar cover).
 - Marketplace-style panel & **Studio** tab inside the app: `Ctrl+Alt+L` (search, filters, background image, accent color, corner radius, font, live custom CSS).
-- **Looks** tab: 7 curated scenes (Aurora Dreams, Neon Nights, Midnight Focus…) that switch theme, plugins, settings, accent and background in one click. Save your own look and share it as a compact `LNR1.` code — no account, no server.
+- **Looks** tab: 7 curated scenes (Aurora Dreams, Neon Nights, Midnight Focus…) that switch theme, plugins, settings, accent and background in one click. Every card shows a color preview of its mood, and applying a look cross-fades the app instead of snapping. Save your own look and share it as a compact `LNR1.` code — no account, no server.
 - **Pulse** tab: local listening stats (minutes, plays, artists, day streak, 7-day chart, top artists, recent plays) plus beautiful 1080×1350 **PNG share cards** for your stats or the current track. Backup or move your history with **JSON export/import** (`Ctrl+K` → Export/Import listening data). All data stays on the device.
 - **Command palette** (`Ctrl+K` / `Ctrl+Shift+P`): fuzzy search across themes, looks, plugins and actions. Plugins can register their own commands through `Linerify.commands.add`.
 - **Dev** tab: write, run, edit and export your own plugins live (Windhawk-style), no restart or CLI needed.
@@ -25,7 +25,9 @@ bundle. `linerify restore` brings back the original state.
 A **look** is a snapshot of the theme, enabled mods, their settings, the
 Studio accent/radius/font and the custom background. Curated looks live in
 `mods/shared/looks.json`, so anyone can add a scene without touching the
-runtime. User looks are stored in `localStorage` (`linerify:looks`) and can be
+runtime. An optional `preview` object (`{"from","to","glow","glow2"}` colors)
+gives the card its look; saved looks fall back to a palette derived from their
+accent. User looks are stored in `localStorage` (`linerify:looks`) and can be
 exported as a share code:
 
 ```js

@@ -698,6 +698,31 @@
   /* ---------------- looks (shareable scenes) ---------------- */
 
   var LOOK_CODE_PREFIX = "LNR1.";
+
+  /* Applying a look changes theme + accent + backgrounds at once; a short
+   * color glide (same selectors theme-fade uses) keeps the switch fluid
+   * without permanently forcing transitions on the whole app. */
+  var lookFadeTimer = 0;
+  function ensureLookFadeCss() {
+    if (document.getElementById("linerify-look-fade-css")) return;
+    var style = document.createElement("style");
+    style.id = "linerify-look-fade-css";
+    style.textContent =
+      "html.linerify-look-fade body,html.linerify-look-fade main,html.linerify-look-fade aside," +
+      "html.linerify-look-fade [class*='h-[66px]'],html.linerify-look-fade [class*='rounded-panel']," +
+      "html.linerify-look-fade [class*='bg-bg-']{" +
+      "transition:background-color .55s ease,border-color .55s ease,color .4s ease,box-shadow .55s ease !important}";
+    document.head.appendChild(style);
+  }
+  function startLookFade() {
+    ensureLookFadeCss();
+    var root = document.documentElement;
+    root.classList.add("linerify-look-fade");
+    clearTimeout(lookFadeTimer);
+    lookFadeTimer = setTimeout(function () {
+      root.classList.remove("linerify-look-fade");
+    }, 750);
+  }
   var ACTIVE_LOOK_KEY = "linerify:active-look";
 
   function clone(value) {
@@ -829,6 +854,7 @@
 
   function applyLook(raw) {
     var snap = normalizeLook(raw);
+    startLookFade();
     var options = read(LS.options, {});
     var changedOptions = {};
     Object.keys(snap.options).forEach(function (id) {
@@ -2185,9 +2211,11 @@
     ".look-card .lk-name{font-size:11.5px;font-weight:600;line-height:1.25}",
     ".look-card .lk-desc{font-size:9.5px;line-height:1.35;color:rgba(236,236,244,.42);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}",
     ".look-card .lk-meta{font-size:9px;color:rgba(236,236,244,.3);margin-top:5px;text-transform:uppercase;letter-spacing:.06em}",
-    ".look-card .lk-del{position:absolute;top:5px;right:6px;border:0;background:transparent;color:rgba(255,255,255,.28);font-size:12px;cursor:pointer;padding:1px 3px;opacity:0}",
+    ".look-card .lk-del{position:absolute;top:5px;right:6px;border:0;background:transparent;color:rgba(255,255,255,.28);font-size:12px;cursor:pointer;padding:1px 3px;opacity:0;z-index:1}",
     ".look-card:hover .lk-del{opacity:1}",
     ".look-card .lk-del:hover{color:#ff9aa8}",
+    ".look-card .lk-art{position:relative;height:34px;border-radius:7px;margin-bottom:7px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}",
+    ".look-card .lk-dot{position:absolute;right:9px;bottom:7px;width:9px;height:9px;border-radius:3px;border:1px solid rgba(255,255,255,.4)}",
     ".save-row{display:flex;gap:6px;margin:0 2px 8px}",
     ".save-row .s-inp{font-size:11px;padding:6px 8px}",
     ".save-row .s-btn{white-space:nowrap}",
@@ -2553,9 +2581,60 @@
     looksHint.style.padding = "0 4px 8px";
     looksSection.append(lookHead, lookSaveRow, looksGridEl, lookImportRow, looksHint);
 
+    /* Mood palette for a look card: curated for built-ins, derived from the
+     * look's own accent (or a stable hue from its id) for saved looks. */
+    function lookPalette(look) {
+      var p = look && look.preview && typeof look.preview === "object" ? look.preview : null;
+      if (p && typeof p.from === "string" && typeof p.to === "string" && typeof p.glow === "string") {
+        return {
+          from: p.from,
+          to: p.to,
+          glow: p.glow,
+          glow2: typeof p.glow2 === "string" ? p.glow2 : p.glow
+        };
+      }
+      var accent = (look && look.snap && look.snap.studio && look.snap.studio.accent) || "";
+      var hue = null;
+      if (/^#[0-9a-fA-F]{6}$/.test(accent)) {
+        var rgb = hexRgb(accent);
+        var r = rgb[0] / 255, g = rgb[1] / 255, b = rgb[2] / 255;
+        var max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+        if (!d) hue = 228;
+        else if (max === r) hue = (((g - b) / d) % 6 + 6) % 6 * 60;
+        else if (max === g) hue = ((b - r) / d + 2) * 60;
+        else hue = ((r - g) / d + 4) * 60;
+      } else {
+        var seed = String((look && look.id) || (look && look.name) || "look");
+        hue = 0;
+        for (var i = 0; i < seed.length; i++) hue = (hue * 31 + seed.charCodeAt(i)) % 360;
+      }
+      hue = Math.round(hue);
+      return {
+        from: "hsl(" + hue + " 24% 7%)",
+        to: "hsl(" + hue + " 30% 17%)",
+        glow: /^#[0-9a-fA-F]{6}$/.test(accent) ? accent : "hsl(" + hue + " 70% 66%)",
+        glow2: "hsl(" + ((hue + 40) % 360) + " 55% 58%)"
+      };
+    }
+
+    function lookArt(look) {
+      var art = mk("div", "lk-art");
+      var p = lookPalette(look);
+      art.style.background =
+        "radial-gradient(110px 38px at 16% 118%, color-mix(in oklab, " + p.glow + " 55%, transparent), transparent 72%)," +
+        "radial-gradient(120px 42px at 45% -32%, color-mix(in oklab, " + p.glow2 + " 42%, transparent), transparent 74%)," +
+        "linear-gradient(135deg, " + p.from + ", " + p.to + ")";
+      var dot = mk("i", "lk-dot");
+      dot.style.background = "color-mix(in oklab, " + p.glow + " 92%, white)";
+      dot.style.boxShadow = "0 0 9px color-mix(in oklab, " + p.glow + " 60%, transparent)";
+      art.appendChild(dot);
+      return art;
+    }
+
     function makeLookCard(look, mine) {
       var card = mk("button", "look-card");
       card.type = "button";
+      card.appendChild(lookArt(look));
       if (readScoped(ACTIVE_LOOK_KEY, null) === look.id) card.classList.add("active");
       card.appendChild(mk("div", "lk-name", look.name));
       if (look.description) card.appendChild(mk("div", "lk-desc", look.description));
