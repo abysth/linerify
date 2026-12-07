@@ -13,7 +13,7 @@ bundle. `linerify restore` brings back the original state.
 - **10 extensions** (inspired by Spicetify): **Full App Display** (`Alt+F` — Apple Music-style layout, synced lyrics + a **Lyrics Settings menu**), **Keyboard Shortcuts** (`Space`, `J`/`K`/`L`, `M`, `/`, `?`), **Popup Lyrics** (`Alt+Y`), **Loopy Loop** (`Alt+B`), **Shuffle+** (`Alt+S`), **Bookmark** (`Alt+M`), **Now Playing HUD**, **Playback Speed** (`Alt+V`), **Sleep Timer** (`Alt+T`), **Audio Visualizer** (bars, wave or a ring around the player-bar cover).
 - Marketplace-style panel & **Studio** tab inside the app: `Ctrl+Alt+L` (search, filters, background image, accent color, corner radius, font, live custom CSS).
 - **Looks** tab: 7 curated scenes (Aurora Dreams, Neon Nights, Midnight Focus…) that switch theme, plugins, settings, accent and background in one click. Save your own look and share it as a compact `LNR1.` code — no account, no server.
-- **Pulse** tab: local listening stats (minutes, plays, artists, day streak, 7-day chart, top artists, recent plays) plus beautiful 1080×1350 **PNG share cards** for your stats or the current track. All data stays on the device.
+- **Pulse** tab: local listening stats (minutes, plays, artists, day streak, 7-day chart, top artists, recent plays) plus beautiful 1080×1350 **PNG share cards** for your stats or the current track. Backup or move your history with **JSON export/import** (`Ctrl+K` → Export/Import listening data). All data stays on the device.
 - **Command palette** (`Ctrl+K` / `Ctrl+Shift+P`): fuzzy search across themes, looks, plugins and actions. Plugins can register their own commands through `Linerify.commands.add`.
 - **Dev** tab: write, run, edit and export your own plugins live (Windhawk-style), no restart or CLI needed.
 - Hot-swappable themes/plugins without restarting the app. Panel and
@@ -41,7 +41,13 @@ Canvas in the renderer and downloaded as PNG:
 ```js
 Linerify.pulse.stats();
 Linerify.pulse.download("stats");   // or "now"
+Linerify.pulse.export();            // pretty JSON backup string
+Linerify.pulse.import(json);        // replaces the local history (validated)
 ```
+
+Imports are replace-only and every field is validated and clamped (types,
+lengths, date ranges, URL schemes), so a hand-edited or hostile file can only
+produce sane stats.
 
 ## Installation
 

@@ -1175,6 +1175,123 @@
     return pulseStats();
   }
 
+  /* Pulse export/import: local backup + transfer between devices. Import is
+   * replace-only (merge rules would be ambiguous) and every field is validated
+   * and clamped: untrusted JSON must never be able to poison the stats. */
+
+  function exportText(value, max) {
+    if (typeof value !== "string") return "";
+    return value.slice(0, max);
+  }
+
+  function exportNumber(value, max) {
+    var num = Number(value);
+    if (!isFinite(num) || num < 0) return 0;
+    return Math.min(Math.round(num), max);
+  }
+
+  function exportArt(value) {
+    if (typeof value !== "string") return null;
+    if (!/^https?:\/\//i.test(value) && !/^data:image\//i.test(value)) return null;
+    return value.length > 100000 ? null : value;
+  }
+
+  function sanitizeImportedPulse(data) {
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      throw new Error("the data object is missing");
+    }
+    var out = emptyPulse();
+    out.total = exportNumber(data.total, 1000000000);
+
+    var cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - 365);
+    var minKey = dayKey(cutoff);
+    var maxKey = dayKey();
+    var days = {};
+    if (data.days && typeof data.days === "object" && !Array.isArray(data.days)) {
+      Object.keys(data.days).slice(0, 400).forEach(function (key) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(key) && key >= minKey && key <= maxKey) {
+          days[key] = exportNumber(data.days[key], 86400);
+        }
+      });
+    }
+    out.days = days;
+
+    var artists = {};
+    if (data.artists && typeof data.artists === "object" && !Array.isArray(data.artists)) {
+      Object.keys(data.artists).slice(0, 300).forEach(function (name) {
+        var clean = exportText(name, 120);
+        if (clean) artists[clean] = exportNumber(data.artists[name], 31536000);
+      });
+    }
+    out.artists = artists;
+
+    var tracks = {};
+    if (data.tracks && typeof data.tracks === "object" && !Array.isArray(data.tracks)) {
+      Object.keys(data.tracks).slice(0, 300).forEach(function (key) {
+        var entry = data.tracks[key];
+        if (!entry || typeof entry !== "object") return;
+        var title = exportText(entry.title, 200);
+        var cleanKey = exportText(key, 200).toLowerCase();
+        if (!title || !cleanKey) return;
+        tracks[cleanKey] = {
+          title: title,
+          artist: exportText(entry.artist, 120),
+          art: exportArt(entry.art),
+          seconds: exportNumber(entry.seconds, 31536000),
+          plays: exportNumber(entry.plays, 100000)
+        };
+      });
+    }
+    out.tracks = tracks;
+
+    var plays = [];
+    if (Array.isArray(data.plays)) {
+      data.plays.slice(0, 240).forEach(function (play) {
+        if (!play || typeof play !== "object") return;
+        var title = exportText(play.title, 200);
+        if (!title) return;
+        var stamp = Number(play.t);
+        plays.push({
+          t: isFinite(stamp) ? Math.min(Math.max(0, stamp), Date.now()) : Date.now(),
+          title: title,
+          artist: exportText(play.artist, 120),
+          album: exportText(play.album, 200),
+          art: exportArt(play.art)
+        });
+      });
+    }
+    out.plays = plays;
+    return out;
+  }
+
+  function pulseExport() {
+    if (!pulseState) pulseState = loadPulse();
+    savePulse();
+    return JSON.stringify({
+      linerify: 1,
+      kind: "pulse",
+      exportedAt: new Date().toISOString(),
+      data: pulseState
+    }, null, 2);
+  }
+
+  function importPulse(text) {
+    var parsed;
+    try {
+      parsed = JSON.parse(typeof text === "string" ? text : String(text));
+    } catch (e) {
+      throw new Error("not a valid JSON file");
+    }
+    if (!parsed || typeof parsed !== "object" || parsed.linerify !== 1 || parsed.kind !== "pulse") {
+      throw new Error("this file is not a Linerify pulse export");
+    }
+    pulseState = sanitizeImportedPulse(parsed.data);
+    pulseSession = null;
+    savePulse();
+    return pulseStats();
+  }
+
   function accentColor() {
     var value = getComputedStyle(document.documentElement).getPropertyValue("--linerify-accent").trim();
     return /^#[0-9a-f]{3,8}$/i.test(value) ? value : "#a78bfa";
@@ -1442,6 +1559,65 @@
     });
   }
 
+  function downloadPulseExport() {
+    try {
+      var blob = new Blob([pulseExport()], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement("a");
+      link.href = url;
+      link.download = "linerify-pulse-" + dayKey() + ".json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      toast("Listening data exported", "ok");
+      return true;
+    } catch (error) {
+      toast("Export failed: " + ((error && error.message) || error), "err");
+      return false;
+    }
+  }
+
+  function importPulseData(text) {
+    try {
+      importPulse(text);
+      emit("pulse");
+      toast("Listening data imported", "ok");
+      return true;
+    } catch (error) {
+      toast("Import failed: " + ((error && error.message) || error), "err");
+      return false;
+    }
+  }
+
+  /* File picker shared by the Pulse tab and the command palette. */
+  function pickPulseImportFile() {
+    var input = document.createElement("input");
+    input.type = "file";
+    input.accept = "application/json,.json";
+    input.style.display = "none";
+    document.body.appendChild(input);
+    var cleanup = function () { if (input.parentNode) input.remove(); };
+    input.addEventListener("change", function () {
+      var file = input.files && input.files[0];
+      cleanup();
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        toast("Import failed: file too large (max 5 MB)", "err");
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function () {
+        if (!window.confirm("Replace current listening stats with this file?")) return;
+        importPulseData(String(reader.result));
+      };
+      reader.onerror = function () { toast("Import failed: could not read the file", "err"); };
+      reader.readAsText(file);
+    });
+    input.addEventListener("cancel", cleanup);
+    input.click();
+  }
+
   /* ---------------- command palette + toasts ---------------- */
 
   var commandRegistry = new Map();
@@ -1553,6 +1729,8 @@
     });
     push("share-pulse-card", "Share listening card", "Actions", "pulse stats png export", function () { downloadPulseCard("stats"); });
     push("share-now-card", "Share now playing card", "Actions", "track png export", function () { downloadPulseCard("now"); });
+    push("export-pulse", "Export listening data (JSON)", "Data", "pulse backup export json save stats", downloadPulseExport);
+    push("import-pulse", "Import listening data (JSON)", "Data", "pulse backup import json restore stats", pickPulseImportFile);
     push("reload", "Reload Liner", "Actions", "restart refresh", function () { location.reload(); });
 
     BUILTIN_LOOKS.concat(looksStore()).forEach(function (look) {
@@ -1853,7 +2031,9 @@
       stats: pulseStats,
       clear: clearPulse,
       card: pulseCard,
-      download: downloadPulseCard
+      download: downloadPulseCard,
+      export: pulseExport,
+      import: importPulse
     },
     commands: {
       add: addCommand,
@@ -2557,6 +2737,12 @@
         btn("Now playing", "s-btn", function () { downloadPulseCard("now"); })
       );
       pulseSection.appendChild(actions);
+      var dataActions = mk("div", "pulse-actions");
+      dataActions.append(
+        btn("Export JSON", "s-btn", function () { downloadPulseExport(); }),
+        btn("Import JSON", "s-btn", function () { pickPulseImportFile(); })
+      );
+      pulseSection.appendChild(dataActions);
 
       if (!hasData) {
         pulseSection.appendChild(
@@ -2604,6 +2790,11 @@
         mk("div", "hint", "Stats stay on this device. Nothing is uploaded — the share cards are generated locally.")
       );
     }
+
+    /* Imported data re-renders the open Pulse view. */
+    on("pulse", function () {
+      renderPulse();
+    });
 
     on("look", function () {
       modItems.forEach(function (item) {

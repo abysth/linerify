@@ -65,12 +65,28 @@ Linerify.register({
       } catch (e) { /* ignore */ }
     }
     var cfg = readCfg();
-    /* The panel stores the selected shape in diagram options; keep both stores aligned. */
+    /* The panel stores settings in diagram options; keep both stores aligned. */
     var optionShape = api.settings.get("shape");
     if (optionShape && optionShape !== cfg.shape) {
       cfg.shape = optionShape;
       writeCfg(cfg);
     }
+    var tuned = false;
+    [["gain", 0.4, 2.5], ["height", 48, 160]].forEach(function (pair) {
+      var saved = Number(api.settings.get(pair[0]));
+      if (!isFinite(saved) || saved <= 0) return;
+      var clamped = Math.min(pair[2], Math.max(pair[1], saved));
+      if (cfg[pair[0]] !== clamped) {
+        cfg[pair[0]] = clamped;
+        tuned = true;
+      }
+    });
+    var savedPeaks = api.settings.get("peaks");
+    if (savedPeaks !== undefined && savedPeaks !== null && !!savedPeaks !== cfg.peaks) {
+      cfg.peaks = !!savedPeaks;
+      tuned = true;
+    }
+    if (tuned) writeCfg(cfg);
 
     var canvas = document.createElement("canvas");
     canvas.id = "linerify-visualizer";
@@ -101,14 +117,32 @@ Linerify.register({
     var lastFrame = performance.now();
     var fakeUntil = 0;
 
+    var ringGeom = null;  // {inner, span} in px, measured against the real cover
+    var lastRing = null;  // last applied ring placement, so polls don't clear the canvas
+
     function coverCenter() {
       var bar = document.querySelector("[class*='h-[66px]']");
       var best = null;
       var area = 0;
+      var artProbe = "";
+      try {
+        var md = navigator.mediaSession && navigator.mediaSession.metadata;
+        if (md && md.artwork && md.artwork.length) {
+          artProbe = String(md.artwork[md.artwork.length - 1].src || "").split("?")[0].split("/").pop().toLowerCase();
+        }
+      } catch (e) { /* ignore */ }
       if (bar) {
         var imgs = bar.querySelectorAll("img");
         for (var i = 0; i < imgs.length; i++) {
           var rect = imgs[i].getBoundingClientRect();
+          if (rect.width < 40 || rect.height < 40) continue;
+          if (rect.bottom < 0 || rect.top > window.innerHeight) continue;
+          if (rect.right < 0 || rect.left > window.innerWidth) continue;
+          /* Prefer the image that matches the playing track's artwork. */
+          if (artProbe && String(imgs[i].currentSrc || imgs[i].src || "").toLowerCase().indexOf(artProbe) !== -1) {
+            best = rect;
+            break;
+          }
           var size = rect.width * rect.height;
           if (size > area) {
             area = size;
@@ -116,44 +150,70 @@ Linerify.register({
           }
         }
       }
-      if (!best || area < 900) {
-        return { x: 104, y: window.innerHeight - 110, size: 110 };
+      if (best) {
+        return {
+          x: best.x + best.width / 2,
+          y: best.y + best.height / 2,
+          radius: best.width / 2,
+          size: Math.max(100, Math.min(170, best.width * 2.4))
+        };
       }
-      return {
-        x: best.x + best.width / 2,
-        y: best.y + best.height / 2,
-        size: Math.max(100, Math.min(180, best.width * 2.6))
-      };
+      /* No cover image: anchor on the player bar's cover slot instead of a guess. */
+      if (bar) {
+        var br = bar.getBoundingClientRect();
+        return { x: br.x + 42, y: br.y + br.height / 2, radius: 25, size: Math.max(100, Math.min(170, br.height * 2.2)) };
+      }
+      return { x: 104, y: window.innerHeight - 110, radius: 25, size: 110 };
+    }
+
+    function placeRing(force) {
+      var point = coverCenter();
+      var size = Math.round(point.size);
+      var left = Math.max(0, Math.round(point.x - size / 2));
+      var top = Math.max(0, Math.round(point.y - size / 2));
+      if (force || !lastRing || lastRing.size !== size) {
+        canvas.width = size;
+        canvas.height = size;
+        N = 64;
+        heights = new Array(N).fill(0);
+        peaks = new Array(N).fill(0);
+        peakT = new Array(N).fill(0);
+        bandsDirty = true;
+        grad = null;
+      }
+      /* Hug the cover: the ring starts just outside the artwork, short bars. */
+      var inner = Math.round(point.radius + 4);
+      var span = Math.round(Math.max(12, Math.min(26, point.radius * 0.6)));
+      ringGeom = { inner: inner, span: span };
+      canvas.style.left = left + "px";
+      canvas.style.top = top + "px";
+      canvas.style.right = "auto";
+      canvas.style.bottom = "auto";
+      canvas.style.width = size + "px";
+      canvas.style.height = size + "px";
+      canvas.style.borderRadius = "50%";
+      lastRing = { x: left, y: top, size: size };
     }
 
     function resize() {
       canvas.style.opacity = cfg.opacity;
       if (cfg.shape === "ring") {
-        var point = coverCenter();
-        var size = Math.round(point.size);
-        canvas.width = size;
-        canvas.height = size;
-        canvas.style.left = Math.round(point.x - size / 2) + "px";
-        canvas.style.top = Math.round(point.y - size / 2) + "px";
-        canvas.style.right = "auto";
-        canvas.style.bottom = "auto";
-        canvas.style.width = size + "px";
-        canvas.style.height = size + "px";
-        canvas.style.borderRadius = "50%";
-        N = 64;
-      } else {
-        canvas.style.left = "84px";
-        canvas.style.right = "16px";
-        canvas.style.top = "auto";
-        canvas.style.bottom = "78px";
-        canvas.style.width = "calc(100% - 100px)";
-        canvas.style.height = cfg.height + "px";
-        canvas.style.borderRadius = "10px";
-        canvas.width = Math.max(300, window.innerWidth - 100);
-        canvas.height = cfg.height;
-        var step = Math.max(4, cfg.barPx + cfg.gapPx);
-        N = Math.max(16, Math.min(300, Math.floor(canvas.width / step)));
+        placeRing(true);
+        return;
       }
+      lastRing = null;
+      ringGeom = null;
+      canvas.style.left = "84px";
+      canvas.style.right = "16px";
+      canvas.style.top = "auto";
+      canvas.style.bottom = "78px";
+      canvas.style.width = "calc(100% - 100px)";
+      canvas.style.height = cfg.height + "px";
+      canvas.style.borderRadius = "10px";
+      canvas.width = Math.max(300, window.innerWidth - 100);
+      canvas.height = cfg.height;
+      var step = Math.max(4, cfg.barPx + cfg.gapPx);
+      N = Math.max(16, Math.min(300, Math.floor(canvas.width / step)));
       heights = new Array(N).fill(0);
       peaks = new Array(N).fill(0);
       peakT = new Array(N).fill(0);
@@ -369,8 +429,9 @@ Linerify.register({
       if (cfg.shape === "ring") {
         var cx = canvas.width / 2;
         var cy = canvas.height / 2;
-        var inner = canvas.width * 0.30;
-        var span = canvas.width * 0.17;
+        var geom = ringGeom || { inner: canvas.width * 0.30, span: canvas.width * 0.17 };
+        var inner = geom.inner;
+        var span = geom.span;
         var ring = ctx2d.createRadialGradient(cx, cy, inner, cx, cy, inner + span);
         var cols = gradCols.length ? gradCols : ["#a78bfa"];
         for (var c = 0; c < cols.length; c++) {
@@ -434,6 +495,13 @@ Linerify.register({
 
     api.on("theme", function () { gradKey = ""; });           // immediate rebuild on theme switch
     var colTimer = setInterval(function () { gradKey = ""; }, 700); // pick up theme/Studio accent changes
+    /* The ring follows the cover: track changes, layout shifts, window resizes. */
+    var ringTimer = setInterval(function () {
+      if (cfg.shape === "ring") placeRing(false);
+    }, 1500);
+    api.on("track", function () {
+      if (cfg.shape === "ring") setTimeout(function () { placeRing(false); }, 350);
+    });
 
     window.__LINERIFY_VIS__ = {
       get: function () { return Object.assign({}, cfg); },
@@ -469,6 +537,7 @@ Linerify.register({
     api._cleanup = function () {
       cancelAnimationFrame(raf);
       clearInterval(colTimer);
+      clearInterval(ringTimer);
       window.removeEventListener("resize", resize);
       document.removeEventListener("playing", onMediaEvent, true);
       document.removeEventListener("ended", onMediaEvent, true);
@@ -483,8 +552,19 @@ Linerify.register({
   },
 
   onSetting: function (api, key, value) {
-    if (key === "shape" && window.__LINERIFY_VIS__) {
-      window.__LINERIFY_VIS__.set({ shape: value });
+    var vis = window.__LINERIFY_VIS__;
+    if (!vis) return;
+    if (key === "shape") {
+      vis.set({ shape: value });
+    } else if (key === "peaks") {
+      vis.set({ peaks: !!value });
+    } else if (key === "gain" || key === "height") {
+      var num = Number(value);
+      if (isFinite(num) && num > 0) {
+        var patch = {};
+        patch[key] = num;
+        vis.set(patch);
+      }
     }
   },
 

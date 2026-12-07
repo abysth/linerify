@@ -102,6 +102,8 @@ Linerify.pulse.stats();                // local listening summary
 Linerify.pulse.clear();
 Linerify.pulse.card("stats");          // promise of a 1080×1350 PNG data URL
 Linerify.pulse.download("stats");      // renders + downloads ("now" for the track)
+Linerify.pulse.export();               // pretty JSON backup string
+Linerify.pulse.import(json);           // replace the local history, returns stats; throws on bad input
 Linerify.toast("Saved", "ok");         // "ok" / "err" / undefined
 Linerify.studio.read();                // { accent, radius, font, css? }
 Linerify.studio.apply();               // re-apply Studio accent/radius/font
@@ -115,9 +117,11 @@ all strictly local. Share-card covers fall back to a gradient when the
 artwork is blocked by CORS.
 
 `Linerify.commands.list()` returns the built-in palette entries plus plugin
-commands; built-ins have stable ids (`open-panel`, `open-pulse`, `look:<id>`,
-`theme:<id>`, `mod-toggle:<id>`) and `builtin: true`. `run(id)` resolves both
-built-ins and plugin commands, `open()` opens the palette.
+commands; built-ins have stable ids (`open-panel`, `open-pulse`, `export-pulse`,
+`import-pulse`, `look:<id>`, `theme:<id>`, `mod-toggle:<id>`) and `builtin:
+true`. `run(id)` resolves both built-ins and plugin commands, `open()` opens
+the palette. `import-pulse` opens a file picker and asks for confirmation
+before replacing the history.
 `Linerify.commands.add` returns an unregister function; you can assign it to
 `api._cleanup` so the entry disappears on teardown.
 
